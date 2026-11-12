@@ -1,12 +1,16 @@
 import { CustomPortableText } from "@/components/portable-text/CustomPortableText";
 import { getPageBySlug } from "@/lib/sanity/fetch";
 import { AboutFooter } from "./AboutFooter";
-import { AboutManifesto } from "./AboutManifesto";
 import { AboutSection } from "./AboutSection";
 import { AboutShaderHero } from "./shader/AboutShaderHero";
 
 const editorialWidth =
   "mx-auto w-[calc(100%-2rem)] max-w-[84.5rem] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]";
+
+function aboutHeroLine(value: string | undefined, fallback: string): string {
+  const source = value?.trim() || fallback;
+  return source.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
+}
 
 export async function AboutPage() {
   const page = await getPageBySlug("about");
@@ -23,8 +27,8 @@ export async function AboutPage() {
   }
 
   const lines: readonly [string, string] = [
-    content.heroLines[0] || "CHARLES",
-    content.heroLines[1] || "BéRARD",
+    aboutHeroLine(content.heroLines[0], "CHARLES"),
+    aboutHeroLine(content.heroLines[1], "BERARD"),
   ];
 
   return (
@@ -45,8 +49,6 @@ export async function AboutPage() {
           {content.sections.map((section) => (
             <AboutSection key={section._key} section={section} />
           ))}
-
-          <AboutManifesto>{content.manifesto}</AboutManifesto>
 
           <p className="m-0 min-h-[4.5rem] whitespace-pre-line text-[clamp(1.625rem,2.016vw,1.905rem)] leading-[1.18] tracking-[-0.01em]">
             {content.closing}

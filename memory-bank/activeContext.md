@@ -4,14 +4,19 @@
 
 ## Focus actuel
 
-Home et About alignées sur les maquettes Figma, avec contenu About structuré dans Sanity et hero Three.js accessible.
+Le hero About centre « Charles Bérard » sur la hauteur. La section manifeste n’est plus affichée.
 
 ## Travail récent
 
+- **About** : wordmark centré dans le hero. Section manifeste retirée de la page et masquée dans Sanity
+- **Intro media** : portrait `66.666dvh` sous 600px ; dès `sm`, paysage inchangé. Bouton lecture visible au survol (glisse depuis la droite, 300ms ease-out), au focus clavier, et en permanence si `hover: none`
+- **Médias home** : plus de scale 1.2 → 1 au scroll dans `ProjectMediaRow`
+- **Dépublier** : `les-tailleurs` et `brussels-food-campus` (brouillons conservés). `pnpm seed` avec le CSV actuel les republie
+- **Cache** : `sanityFetch` fige le HTML (`revalidate: false`). La prod du 20 oct. 2026 ne reflète pas le Sanity publié tant qu’elle n’est pas redéployée. Le cache Next local (`.next/cache`) doit être vidé pour relire le CMS
 - **About Figma** : grille éditoriale 1352px, colonnes 482/656px, rythme 230px, typographies/sections/footer dédiés et responsive mobile
 - **Hero About shader** : `CHARLES / BéRARD` en texture Canvas locale sur plane Three.js subdivisé, déplacement pointer + ombre, géométrie synchronisée au `h1` HTML
 - **Cycle WebGL** : DPR limité, `ResizeObserver`, pause hors viewport, context loss, disposal complet et fallback HTML en reduced-motion/échec WebGL
-- **About Sanity** : objet structuré (hero, standfirst, clients, sections Portable Text, manifeste, conclusion, footer), `page-a-propos` migré et publié
+- **About Sanity** : objet structuré (hero, standfirst, clients, sections Portable Text, conclusion, footer). Le manifeste reste en base, il n’est plus affiché
 - **Navigation active** : état violet dérivé de `usePathname`, lien inactif vert et `aria-current="page"`
 - **Validation About** : géométrie Figma vérifiée à 1512px, fallback mobile/reduced-motion vérifié, 20 tests Playwright verts sur desktop/mobile
 - **Intro media Sanity** : `homeIntroMedia` image ou vidéo MP4/WebM, poster/alt, autoplay silencieux hors reduced-motion et bouton play/pause accessible
@@ -23,10 +28,10 @@ Home et About alignées sur les maquettes Figma, avec contenu About structuré d
 - **Validation** : typecheck, lint, build et 20 tests Playwright desktop/mobile verts
 - **Playwright e2e** : desktop 1440 + mobile 390, `pnpm test:e2e` (20 tests verts, 4 skips ciblés)
 - **Index home sticky** : `ProjectIndex` / `ProjectBlock` — colonne gauche sticky, rangées `single` (1.65:1) et `pair` (0.77) + légendes
-- **Lenis + GSAP** : smooth scroll sans `overflow:hidden` html/body ; parallax scale médias ; `scrollerProxy`
+- **Lenis + GSAP** : smooth scroll sans `overflow:hidden` html/body ; `scrollerProxy`. Pas de zoom scrub sur les médias de l’index
 - **Tokens Figma** : `surface` `#fef5f9`, `ink` `#212a37`, `accent-violet` `#8537f9`, `accent-green` `#2ec864`, `violet-10`
 - **Typo** : stack `"Neue Montreal"` + Inter Tight (fallback tant que `.woff2` absents dans `src/fonts/`)
-- **Sanity** : `project.category`, `homeRows[]` (`homeMediaRow`), `home.projects[]`, `homeManifestoSection` ; `rows` legacy en fallback
+- **Sanity** : `project.category`, `homeRows[]` (`homeMediaRow`), ordre public = `orderRank` ; `home.projects[]` et `rows` legacy ignorés
 - **Figma** : Home 3 renommé (00–06), collections `color/space/radius/type`, styles Display/H2/Body/Caption/Tag, grille 12 col, composants Caption/Marquee/MediaRow/ProjectHeader
 - **Google Sheet client mis à jour** : onglets `Projets v2` (gid `781421263`, 19 colonnes, 4 projets) + `Structure colonnes` ; `Feuille 1` legacy conservée. Export CSV public → `pnpm seed` (vérifié 0 diff avec le miroir repo)
 - Seed CSV v2 : `scripts/templates/projets-v2.csv` (miroir du Sheet)
@@ -38,6 +43,7 @@ Home et About alignées sur les maquettes Figma, avec contenu About structuré d
 | Référence index = maisonauge sticky | Lisibilité par bloc projet, rythme 1\|2 médias |
 | PP Neue Montreal (Inter Tight fallback) | Alignement Figma + référence |
 | `homeRows` par projet, plus `homeProjectRow` 1\|2 projets | Un projet = un bloc sticky |
+| Index = tous les projets publiés, tri `orderRank` | « Projets (ordre) » est la seule liste |
 | `brand` rouge secondaire | Accents Figma violet/vert pour la nav |
 | Pas de overflow hidden html/body | A11y / scroll natif (point faible maisonauge) |
 | `h1` unique + `h2` projets | SEO / lecteurs d’écran vs split spans |

@@ -17,6 +17,10 @@ export const homeProjectIndexSection = defineType({
       name: "projects",
       title: "Projets (index)",
       type: "array",
+      hidden: true,
+      deprecated: {
+        reason: "L’ordre se règle dans Projets (ordre).",
+      },
       of: [
         defineArrayMember({
           type: "reference",
@@ -24,7 +28,7 @@ export const homeProjectIndexSection = defineType({
         }),
       ],
       description:
-        "Ordre des blocs sticky sur la home. Chaque projet expose ses rangées médias (homeRows).",
+        "Ancienne sélection de l’index. L’accueil affiche tous les projets publiés, dans l’ordre de « Projets (ordre) ».",
     }),
     defineField({
       name: "rows",
@@ -34,7 +38,7 @@ export const homeProjectIndexSection = defineType({
       hidden: true,
       deprecated: {
         reason:
-          "Utiliser `projects` : un projet = un bloc sticky + rangées médias.",
+          "L’ordre se règle dans Projets (ordre). Un projet = un bloc sticky + rangées médias.",
       },
     }),
     defineField({

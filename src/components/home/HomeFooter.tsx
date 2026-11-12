@@ -7,7 +7,7 @@ type HomeFooterProps = {
 };
 
 export function HomeFooter({
-  email = "contact@charlesberard.eu",
+  email = "charles.usual@gmail.com",
   location = "Brussels",
   siteTitle,
 }: HomeFooterProps) {
@@ -19,9 +19,7 @@ export function HomeFooter({
       <div className="container flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
           <p className="font-h2 m-0 uppercase">{siteTitle}</p>
-          <p className="mt-3 font-caption m-0">
-            Art direction — {location}
-          </p>
+          <p className="mt-3 font-caption m-0">Art direction — {location}</p>
         </div>
         <div className="flex flex-col gap-2 font-tag uppercase tracking-[0.6px]">
           {email ? (

@@ -39,7 +39,10 @@ export const aboutContent = defineType({
       title: "Manifesto",
       type: "text",
       rows: 3,
-      validation: (rule) => rule.required(),
+      hidden: true,
+      deprecated: {
+        reason: "Cette section n’est plus affichée sur la page About.",
+      },
     }),
     defineField({
       name: "closing",

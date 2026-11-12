@@ -10,7 +10,7 @@ test.describe("About page", () => {
   }) => {
     await expect(page.locator("h1")).toHaveCount(1);
     await expect(page.locator("h1")).toContainText("CHARLES");
-    await expect(page.locator("h1")).toContainText("BéRARD");
+    await expect(page.locator("h1")).toContainText("BERARD");
 
     const sectionTitles = await page
       .locator("[data-about-section] > h2")
@@ -77,9 +77,9 @@ test.describe("About page", () => {
     expect(geometry!.body.width).toBeCloseTo(656, 0);
     expect(geometry!.body.x - geometry!.title.right).toBeCloseTo(214, 0);
     expect(geometry!.heroLines[0].x).toBeCloseTo(428, 0);
-    expect(Math.abs(geometry!.heroLines[0].y - 357)).toBeLessThan(2);
+    expect(Math.abs(geometry!.heroLines[0].y - 241)).toBeLessThan(2);
     expect(geometry!.heroLines[1].x).toBeCloseTo(516, 0);
-    expect(Math.abs(geometry!.heroLines[1].y - 465)).toBeLessThan(6);
+    expect(Math.abs(geometry!.heroLines[1].y - 353)).toBeLessThan(6);
   });
 
   test("stacks the editorial grid on mobile", async ({ page }, testInfo) => {
@@ -126,9 +126,7 @@ test.describe("About page", () => {
     test.skip(testInfo.project.name !== "desktop");
     const webglAvailable = await page.evaluate(() => {
       const canvas = document.createElement("canvas");
-      return Boolean(
-        canvas.getContext("webgl2") || canvas.getContext("webgl"),
-      );
+      return Boolean(canvas.getContext("webgl2") || canvas.getContext("webgl"));
     });
 
     if (webglAvailable) {

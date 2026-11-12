@@ -24,10 +24,12 @@
 ## Ce qui fonctionne
 
 - Home : hero (`h1`), marquee, intro image/vidéo, services, manifeste, index sticky, footer violet-10
-- Index : colonne gauche sticky (titre `h2`, catégorie, cover 2:3), rangées single/pair + légende
-- Lenis + GSAP ScrollTrigger (parallax, split chars/mots, reduced-motion)
+- Index : colonne gauche sticky (titre `h2`, catégorie, cover 2:3), rangées single/pair + légende, ordre `orderRank`
+- Intro : portrait 2/3 du viewport sous 600px ; bouton lecture au survol, au focus, ou toujours si pas de hover
+- Les Tailleurs et Brussels Food Campus dépubliés (brouillons Studio). `pnpm seed` les republie
+- Lenis + GSAP ScrollTrigger (split chars/mots, reduced-motion). Zoom scrub des médias d’index retiré
 - Détail projet : Portable Text, badge Axe, galerie lightbox
-- About `/about` : contenu Sanity structuré, hero WebGL local, sections éditoriales et footer contact ; `/a-propos` redirige vers `/about`
+- About `/about` : contenu Sanity structuré, hero WebGL centré sur la hauteur, sections éditoriales sans manifeste, footer contact ; `/a-propos` redirige vers `/about`
 - Header pills violet/vert actives via pathname + `aria-current`
 - Studio embedded `/studio`
 - `pnpm build` + `pnpm lint` + 20 tests Playwright desktop/mobile
@@ -62,6 +64,7 @@
 | Pas d’images CMS | Placeholders | Upload Studio |
 | Tokens local only | Seed / write local | sanity.io/manage |
 | Sticky + overflow iOS | Safari | wrapper sans overflow hidden |
+| `sanityFetch` `revalidate: false` | Prod figée au build du 20 oct. 2026 | Redéployer pour prendre le Sanity publié. Vider `.next/cache` en local |
 | Hydration mismatch dev | Warning console | `suppressHydrationWarning` |
 
 ## Historique milestones

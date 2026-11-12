@@ -193,7 +193,13 @@ function parseProjectsFromCsv(path) {
     const serviceRaw = cell(colIndex, cells, "services", "service");
     const summary = cell(colIndex, cells, "résumé", "resume");
     const texte = cell(colIndex, cells, "texte", "text");
-    const category = cell(colIndex, cells, "catégorie", "categorie", "category");
+    const category = cell(
+      colIndex,
+      cells,
+      "catégorie",
+      "categorie",
+      "category",
+    );
     const client = cell(colIndex, cells, "client");
     const year = cell(colIndex, cells, "année", "annee", "year");
     const statut = cell(colIndex, cells, "statut", "status");
@@ -290,8 +296,7 @@ const home = {
       _type: "homeIntroSection",
       _key: "services",
       label: "Services",
-      text:
-        "Defining brand strategy. — Translating trends into tangible touchpoints and communication strategies. — Shaping multichannel brand experiences that engage, inspire and accelerate positive change through distinctive positioning. — Designing smart print and visual identities that consumers notice, desire and remember. — Telling brand stories. — Crafting websites. — Leading creative teams and facilitating co-creation.",
+      text: "Defining brand strategy. — Translating trends into tangible touchpoints and communication strategies. — Shaping multichannel brand experiences that engage, inspire and accelerate positive change through distinctive positioning. — Designing smart print and visual identities that consumers notice, desire and remember. — Telling brand stories. — Crafting websites. — Leading creative teams and facilitating co-creation.",
     },
     {
       _type: "homeManifestoSection",
@@ -383,7 +388,7 @@ const aboutPage = {
   slug: { _type: "slug", current: "about" },
   about: {
     _type: "aboutContent",
-    heroLines: ["CHARLES", "BéRARD"],
+    heroLines: ["CHARLES", "BERARD"],
     standfirst:
       "Brand & creative designer for 17 years. I work across the whole creative chain, from concept to rollout, connecting branding, UX, motion and AI into coherent systems that make sense at every touchpoint.",
     clients:
@@ -542,8 +547,9 @@ async function seed() {
       ...project,
       coverImage: existing?.coverImage,
       gallery: existing?.gallery,
-      homeRows:
-        project.homeRows?.length ? project.homeRows : existing?.homeRows,
+      homeRows: project.homeRows?.length
+        ? project.homeRows
+        : existing?.homeRows,
     });
     console.log("  ✓", project.title, `(${project.projectStatus})`);
   }

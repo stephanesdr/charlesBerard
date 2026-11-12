@@ -64,8 +64,8 @@ Miroir versionné dans le repo : `scripts/templates/projets-v2.csv` (identique �
 - `home.sections[]` :
   - `homeIntroSection` → services (uppercase)
   - `homeManifestoSection` → box manifeste
-  - `homeProjectIndexSection.projects[]` → ordre de l’index
-  - `homeProjectIndexSection.rows` → **legacy**, caché, lu en fallback
+  - `homeProjectIndexSection.projects[]` → **legacy**, caché. L’index public liste tous les projets publiés, triés par `orderRank` (« Projets (ordre) »)
+  - `homeProjectIndexSection.rows` → **legacy**, caché, ignoré par l’index
 
 ## Seed
 
@@ -85,3 +85,5 @@ CSV_PATH=/tmp/projets-v2.csv pnpm seed
 Le seed fusionne les champs v2 sans écraser `coverImage` / `gallery` / `homeRows.media` déjà en CMS. Colonnes v1 (`titre,service,résumé,texte`) restent lisibles. Les colonnes `cover` / `rowN_media_*` (liens) ne sont pas encore importées — prochain plan : téléchargement des assets + upload Sanity.
 
 Attention CSV : toute valeur contenant une virgule doit être entre guillemets (Sheets le fait automatiquement à l’export).
+
+`les-tailleurs` et `brussels-food-campus` sont dépubliés. Relancer `pnpm seed` avec le CSV actuel les republie.

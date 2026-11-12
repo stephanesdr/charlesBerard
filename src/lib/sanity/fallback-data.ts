@@ -217,14 +217,12 @@ function aboutBlock(
         marks: options?.strong ? ["strong"] : [],
       },
     ],
-    ...(options?.listItem
-      ? { listItem: options.listItem, level: 1 }
-      : {}),
+    ...(options?.listItem ? { listItem: options.listItem, level: 1 } : {}),
   };
 }
 
 const fallbackAboutContent: AboutContent = {
-  heroLines: ["CHARLES", "BéRARD"],
+  heroLines: ["CHARLES", "BERARD"],
   standfirst:
     "Brand & creative designer for 17 years. I work across the whole creative chain, from concept to rollout, connecting branding, UX, motion and AI into coherent systems that make sense at every touchpoint.",
   clients:
@@ -412,13 +410,7 @@ export const fallbackProjects: Project[] = [
     category: "Naming — Identité",
     client: "Belgian Foundation for Food Sciences",
     year: "2024",
-    services: [
-      "Naming",
-      "identité",
-      "baseline",
-      "ligne graphique",
-      "workshop",
-    ],
+    services: ["Naming", "identité", "baseline", "ligne graphique", "workshop"],
     summary:
       "Naming, baseline et identité complète pour un campus agro alimentaire international à Bruxelles. Un projet graphiquement abouti qui n'a pas su voir le jour.",
     body: textToBlocks(

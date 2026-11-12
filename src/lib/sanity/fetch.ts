@@ -250,6 +250,19 @@ function uniqueProjects(projects: Project[]): Project[] {
   });
 }
 
+function compareProjectOrder(a: Project, b: Project): number {
+  const leftRank = a.orderRank ?? "\uffff";
+  const rightRank = b.orderRank ?? "\uffff";
+  if (leftRank < rightRank) return -1;
+  if (leftRank > rightRank) return 1;
+
+  const leftOrder = a.order ?? Number.MAX_SAFE_INTEGER;
+  const rightOrder = b.order ?? Number.MAX_SAFE_INTEGER;
+  if (leftOrder !== rightOrder) return leftOrder - rightOrder;
+
+  return 0;
+}
+
 export function resolveHomeSections(
   sections: HomeSection[] | undefined,
   allProjects: Project[],
@@ -259,61 +272,14 @@ export function resolveHomeSections(
   return sections.map((section) => {
     if (section._type !== "homeProjectIndexSection") return section;
 
-    let resolvedRows: ResolvedHomeProjectRow[] = [];
-    let orderedProjects: Project[] = [];
-
-    if (section.projects?.length) {
-      orderedProjects = uniqueProjects(
-        section.projects.filter((project) => project?._id),
-      );
-    } else if (section.rows?.length) {
-      resolvedRows = section.rows
-        .map((row) => {
-          const projects =
-            row.projects?.filter((project) => project?._id) ?? [];
-          if (!projects.length) return null;
-
-          const layout: RowLayout =
-            row.layout === "pair" && projects.length >= 2 ? "pair" : "single";
-
-          return {
-            _key: row._key,
-            layout,
-            projects:
-              layout === "pair" ? projects.slice(0, 2) : projects.slice(0, 1),
-          };
-        })
-        .filter((row): row is ResolvedHomeProjectRow => row !== null);
-      orderedProjects = uniqueProjects(
-        resolvedRows.flatMap((row) => row.projects),
-      );
-    } else if (section.items?.length) {
-      resolvedRows = section.items
-        .filter((item) => item.project?._id)
-        .map((item, index) => ({
-          _key: `legacy-item-${index}`,
-          layout: "single" as RowLayout,
-          projects: [item.project!],
-        }));
-      orderedProjects = uniqueProjects(
-        resolvedRows.flatMap((row) => row.projects),
-      );
-    } else {
-      orderedProjects = allProjects;
-      resolvedRows = allProjects.map((project) => ({
+    const orderedProjects = uniqueProjects(allProjects).sort(compareProjectOrder);
+    const resolvedRows: ResolvedHomeProjectRow[] = orderedProjects.map(
+      (project) => ({
         _key: project._id,
         layout: "single" as RowLayout,
         projects: [project],
-      }));
-    }
-
-    if (!resolvedRows.length) {
-      resolvedRows = orderedProjects.map((project) => ({
-        _key: project._id,
-        layout: "single" as RowLayout,
-        projects: [project],
-      }));
-    }
+      }),
+    );
 
     const resolvedProjects: ResolvedHomeProject[] = orderedProjects.map(
       (project, index) => ({

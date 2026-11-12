@@ -19,4 +19,4 @@ Exemple : 1 projet → 2 projets → 1 projet → 1 projet.
 
 - **Colonne latérale** — compteur + lien (défaut : Contact)
 
-L’ordre global du portfolio reste dans **Projets (ordre)** ; l’index home choisit quels projets apparaissent et comment ils sont groupés par ligne.
+L’index affiche tous les projets publiés, dans l’ordre de **Projets (ordre)** (`orderRank`). Le tableau `projects[]` de l’accueil ne choisit plus ni l’ordre ni la sélection.

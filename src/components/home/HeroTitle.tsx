@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { Fragment, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/utils";
@@ -14,6 +14,7 @@ type HeroTitleProps = {
 export function HeroTitle({ title }: HeroTitleProps) {
   const rootRef = useRef<HTMLElement>(null);
   const chars = Array.from(title);
+  const breakAfter = chars.indexOf(" ");
 
   useGSAP(
     () => {
@@ -42,7 +43,7 @@ export function HeroTitle({ title }: HeroTitleProps) {
     <section
       ref={rootRef}
       data-home-section="hero"
-      className="container absolute inset-x-0 top-[14dvh] z-20 lg:top-[10dvh]"
+      className="container absolute inset-x-0 top-[10dvh] z-20 lg:top-[10dvh]"
     >
       <h1
         aria-label={title}
@@ -51,13 +52,21 @@ export function HeroTitle({ title }: HeroTitleProps) {
           "leading-[1.2] font-bold",
         )}
       >
-        <span aria-hidden="true" className="flex flex-wrap">
+        <span
+          aria-hidden="true"
+          className="flex flex-wrap justify-center text-center sm:justify-start sm:text-left"
+        >
           {chars.map((char, index) => (
-            <span key={`${char}-${index}`} className="inline-block overflow-hidden">
-              <span data-char className="inline-block">
-                {char === " " ? "\u00a0" : char}
+            <Fragment key={`${char}-${index}`}>
+              <span className="inline-block overflow-hidden">
+                <span data-char className="inline-block">
+                  {char === " " ? "\u00a0" : char}
+                </span>
               </span>
-            </span>
+              {index === breakAfter ? (
+                <span className="h-0 w-full min-w-full shrink-0 basis-full sm:hidden" />
+              ) : null}
+            </Fragment>
           ))}
         </span>
       </h1>

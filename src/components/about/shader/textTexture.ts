@@ -6,6 +6,7 @@ import {
 } from "three";
 
 export const ABOUT_HERO_ROTATION = -13.47;
+export const ABOUT_HERO_ORIGIN_Y = 0.428;
 
 type TextTextureOptions = {
   width: number;
@@ -40,7 +41,7 @@ function drawHeroText(
   const fontSize = Math.min(122.347, Math.max(48, width * 0.08092));
   const lineHeight = fontSize * 1.208;
   const originX = width * 0.283;
-  const originY = height * 0.5837;
+  const originY = height * ABOUT_HERO_ORIGIN_Y;
 
   context.save();
   context.translate(originX, originY);

@@ -46,7 +46,7 @@ export function ProjectBlock({
   return (
     <article
       data-project-block
-      className="container relative flex min-h-[200dvh] flex-col gap-12 py-section-y lg:flex-row lg:justify-between lg:gap-24 lg:py-0"
+      className="container relative flex min-h-[140dvh] lg:min-h-[200dvh] flex-col gap-12 py-10  lg:py-section-y lg:flex-row lg:justify-between lg:gap-24 lg:py-0"
     >
       <header
         data-project-header
@@ -79,7 +79,7 @@ export function ProjectBlock({
 
       <div
         data-project-content
-        className="flex w-full flex-col gap-project-row-gap lg:w-7/12 lg:py-section-y"
+        className="flex w-full flex-col gap-20 lg:gap-project-row-gap lg:w-7/12 py-10 lg:py-section-y"
       >
         {rows.map((row) => (
           <ProjectMediaRow

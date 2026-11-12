@@ -24,8 +24,7 @@ function isResolvedProjectIndex(
   section: HomeSection,
 ): section is ResolvedHomeProjectIndexSection {
   return (
-    section._type === "homeProjectIndexSection" &&
-    "resolvedProjects" in section
+    section._type === "homeProjectIndexSection" && "resolvedProjects" in section
   );
 }
 

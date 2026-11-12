@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { AboutShaderCanvas } from "./AboutShaderCanvas";
-import { ABOUT_HERO_ROTATION } from "./textTexture";
+import { ABOUT_HERO_ORIGIN_Y, ABOUT_HERO_ROTATION } from "./textTexture";
 
 type AboutShaderHeroProps = {
   lines: readonly [string, string];
@@ -29,7 +29,7 @@ export function AboutShaderHero({ lines, className }: AboutShaderHeroProps) {
   return (
     <section
       className={cn(
-        "relative h-[clamp(31.25rem,49.67vw,46.9375rem)] overflow-hidden",
+        "relative h-[clamp(31.25rem,49.67vw,46.9375rem)] cursor-default overflow-hidden select-none",
         className,
       )}
       aria-labelledby="about-title"
@@ -39,12 +39,15 @@ export function AboutShaderHero({ lines, className }: AboutShaderHeroProps) {
       <h1
         id="about-title"
         className={cn(
-          "absolute left-[28.3%] top-[58.37%] z-10 m-0 origin-top-left",
+          "pointer-events-none absolute left-[28.3%] z-10 m-0 origin-top-left cursor-default select-none",
           "font-heading text-[clamp(3rem,8.092vw,7.647rem)] font-bold leading-[1.208] text-ink",
           "transition-opacity duration-300",
           shaderReady && !reducedMotion ? "opacity-0" : "opacity-100",
         )}
-        style={{ transform: `rotate(${ABOUT_HERO_ROTATION}deg)` }}
+        style={{
+          top: `${ABOUT_HERO_ORIGIN_Y * 100}%`,
+          transform: `rotate(${ABOUT_HERO_ROTATION}deg)`,
+        }}
       >
         <span className="block">{lines[0]}</span>
         <span className="-mt-[0.27em] ml-[4.16vw] block">{lines[1]}</span>

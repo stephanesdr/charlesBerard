@@ -43,11 +43,11 @@ export function ServicesStatement({ text }: ServicesStatementProps) {
     <section
       ref={rootRef}
       data-home-section="services"
-      className="container py-section-y"
+      className="container py-0 lg:py-section-y"
     >
       <p
         aria-label={text}
-        className="font-h2 m-0 w-full uppercase text-ink"
+        className="font-body font-bold lg:font-h2 m-0 w-full uppercase text-ink"
       >
         <span aria-hidden="true">
           {words.map((word, index) => (

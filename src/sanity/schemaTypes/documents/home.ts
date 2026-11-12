@@ -17,13 +17,13 @@ export const home = defineType({
       name: "heroTitle",
       title: "Titre hero",
       type: "string",
-      initialValue: "Charles Bérard",
+      initialValue: "Charles BERARD",
     }),
     defineField({
       name: "marqueeText",
       title: "Texte marquee",
       type: "string",
-      initialValue: "Charles Bérard, brand designer & creative director",
+      initialValue: "Charles BERARD, brand designer & creative director",
     }),
     defineField({
       name: "sections",
