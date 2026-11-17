@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 type HomeFooterProps = {
   email?: string | null;
   location?: string | null;
@@ -30,12 +28,6 @@ export function HomeFooter({
               {email}
             </a>
           ) : null}
-          <Link
-            href="/contact"
-            className="text-ink no-underline hover:text-accent-violet"
-          >
-            Contact
-          </Link>
         </div>
       </div>
     </footer>

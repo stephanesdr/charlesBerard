@@ -513,7 +513,6 @@ export const fallbackSiteSettings: SiteSettings = {
   footerLinks: [
     { label: "HOME", href: "/" },
     { label: "ABOUT", href: "/about" },
-    { label: "Contact", href: "/contact" },
   ],
   seo: {
     title: "Charles Berard — Art direction",

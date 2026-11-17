@@ -4,7 +4,7 @@
 
 ## Focus actuel
 
-Le preview Sanity ne découpe plus les chaînes Stega : le titre, les services et le marquee sont nettoyés avant l’animation.
+Le footer d’accueil n’a plus de lien Contact en dur. L’e-mail reste le seul contact affiché.
 
 ## Travail récent
 
