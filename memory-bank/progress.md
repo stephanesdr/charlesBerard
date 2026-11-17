@@ -12,7 +12,7 @@
 | Seed contenu | ✅ CSV v2 + `homeRows` / `projects[]` / manifeste |
 | Google Sheet client | ✅ Onglets `Projets v2` + `Structure colonnes` — export CSV → seed OK |
 | Home index sticky | ✅ `ProjectIndex` + rangées médias 1\|2 |
-| Playwright e2e | ✅ desktop 1440 + mobile 390 (20 tests, 4 skips ciblés) |
+| Playwright e2e | ✅ desktop 1440 + mobile 390 + montage public (`public.mount`) |
 | Tokens + Neue Montreal stack | ✅ fallback Inter Tight |
 | Figma Home 3 | ✅ nommage, variables, grille 12, composants |
 | Feedback Figma homepage | ✅ composition first viewport, marquee fade/stacking, intro media, marges, gutter, captions, rythme vertical |

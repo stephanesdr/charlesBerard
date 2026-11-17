@@ -54,8 +54,28 @@ export const homeProjectIndexSection = defineType({
     defineField({
       name: "sidebarLink",
       title: "Lien colonne latérale",
-      type: "link",
-      hidden: ({ parent }) => !parent?.showSidebar,
+      type: "object",
+      hidden: true,
+      deprecated: {
+        reason: "L’index sticky n’utilise plus de colonne latérale Grilli.",
+      },
+      fields: [
+        defineField({
+          name: "label",
+          title: "Label",
+          type: "string",
+        }),
+        defineField({
+          name: "href",
+          title: "URL",
+          type: "string",
+        }),
+        defineField({
+          name: "openInNewTab",
+          title: "Nouvel onglet",
+          type: "boolean",
+        }),
+      ],
     }),
     // Legacy — migré automatiquement côté frontend si `rows` est vide
     defineField({
@@ -84,13 +104,11 @@ export const homeProjectIndexSection = defineType({
   preview: {
     select: {
       label: "label",
-      projects: "projects",
     },
-    prepare({ label, projects }) {
-      const count = projects?.length ?? 0;
+    prepare({ label }) {
       return {
         title: label || "Index projets",
-        subtitle: `${count} projet${count > 1 ? "s" : ""}`,
+        subtitle: "Ordre : Projets (ordre)",
       };
     },
   },

@@ -1,5 +1,6 @@
 "use client";
 
+import { stegaClean } from "@sanity/client/stega";
 import { useEffect, useRef, useState } from "react";
 
 type SiteMarqueeProps = {
@@ -9,7 +10,7 @@ type SiteMarqueeProps = {
 export function SiteMarquee({ text }: SiteMarqueeProps) {
   const [isAtTop, setIsAtTop] = useState(true);
   const animationFrame = useRef<number | null>(null);
-  const chunk = `${text} — `;
+  const chunk = `${stegaClean(text)} — `;
   const loop = Array.from({ length: 8 }, () => chunk).join("");
 
   useEffect(() => {

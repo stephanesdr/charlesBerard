@@ -1,6 +1,7 @@
 "use client";
 
 import { Fragment, useRef } from "react";
+import { stegaClean } from "@sanity/client/stega";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { cn } from "@/lib/utils";
@@ -13,7 +14,8 @@ type HeroTitleProps = {
 
 export function HeroTitle({ title }: HeroTitleProps) {
   const rootRef = useRef<HTMLElement>(null);
-  const chars = Array.from(title);
+  const cleanTitle = stegaClean(title);
+  const chars = Array.from(cleanTitle);
   const breakAfter = chars.indexOf(" ");
 
   useGSAP(
@@ -36,7 +38,7 @@ export function HeroTitle({ title }: HeroTitleProps) {
         },
       );
     },
-    { scope: rootRef, dependencies: [title] },
+    { scope: rootRef, dependencies: [cleanTitle] },
   );
 
   return (
@@ -46,12 +48,18 @@ export function HeroTitle({ title }: HeroTitleProps) {
       className="container absolute inset-x-0 top-[10dvh] z-20 lg:top-[10dvh]"
     >
       <h1
-        aria-label={title}
+        aria-label={cleanTitle}
         className={cn(
-          "font-display m-0 max-w-full uppercase text-ink",
+          "relative font-display m-0 max-w-full uppercase text-ink",
           "leading-[1.2] font-bold",
         )}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 overflow-hidden opacity-0"
+        >
+          {title}
+        </span>
         <span
           aria-hidden="true"
           className="flex flex-wrap justify-center text-center sm:justify-start sm:text-left"

@@ -4,7 +4,7 @@
 
 ## Focus actuel
 
-Le hero About centre « Charles Bérard » sur la hauteur. La section manifeste n’est plus affichée.
+Le preview Sanity ne découpe plus les chaînes Stega : le titre, les services et le marquee sont nettoyés avant l’animation.
 
 ## Travail récent
 
@@ -31,6 +31,7 @@ Le hero About centre « Charles Bérard » sur la hauteur. La section manifeste 
 - **Lenis + GSAP** : smooth scroll sans `overflow:hidden` html/body ; `scrollerProxy`. Pas de zoom scrub sur les médias de l’index
 - **Tokens Figma** : `surface` `#fef5f9`, `ink` `#212a37`, `accent-violet` `#8537f9`, `accent-green` `#2ec864`, `violet-10`
 - **Typo** : stack `"Neue Montreal"` + Inter Tight (fallback tant que `.woff2` absents dans `src/fonts/`)
+- **Studio index** : preview « Ordre : Projets (ordre) ». `sidebarLink` retiré du brouillon et de la section index publiée (elle manquait sur `home` publié, recopié sans le lien)
 - **Sanity** : `project.category`, `homeRows[]` (`homeMediaRow`), ordre public = `orderRank` ; `home.projects[]` et `rows` legacy ignorés
 - **Figma** : Home 3 renommé (00–06), collections `color/space/radius/type`, styles Display/H2/Body/Caption/Tag, grille 12 col, composants Caption/Marquee/MediaRow/ProjectHeader
 - **Google Sheet client mis à jour** : onglets `Projets v2` (gid `781421263`, 19 colonnes, 4 projets) + `Structure colonnes` ; `Feuille 1` legacy conservée. Export CSV public → `pnpm seed` (vérifié 0 diff avec le miroir repo)
