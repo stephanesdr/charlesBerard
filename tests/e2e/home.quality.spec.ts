@@ -79,6 +79,18 @@ test.describe("home quality", () => {
       expect(firstViewportLayout.mediaBottom).toBeGreaterThan(
         firstViewportLayout.viewportHeight,
       );
+
+      const titleCenter = await page
+        .locator("[data-home-section='hero'] [data-char]")
+        .evaluateAll((nodes) => {
+          const boxes = nodes.map((node) => node.getBoundingClientRect());
+          const left = Math.min(...boxes.map((box) => box.left));
+          const right = Math.max(...boxes.map((box) => box.right));
+          return (left + right) / 2;
+        });
+      expect(
+        Math.abs(titleCenter - firstViewportLayout.viewportWidth / 2),
+      ).toBeLessThan(2);
     }
 
     const introVideo = introMedia.locator("video");

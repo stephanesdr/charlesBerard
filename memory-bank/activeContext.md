@@ -4,7 +4,7 @@
 
 ## Focus actuel
 
-Le footer d’accueil n’a plus de lien Contact en dur. L’e-mail reste le seul contact affiché.
+Le titre d’accueil reste centré sur desktop. L’alignement à gauche dès `sm` est retiré.
 
 ## Travail récent
 

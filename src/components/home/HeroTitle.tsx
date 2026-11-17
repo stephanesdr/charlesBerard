@@ -62,7 +62,7 @@ export function HeroTitle({ title }: HeroTitleProps) {
         </span>
         <span
           aria-hidden="true"
-          className="flex flex-wrap justify-center text-center sm:justify-start sm:text-left"
+          className="flex w-full flex-wrap justify-center text-center"
         >
           {chars.map((char, index) => (
             <Fragment key={`${char}-${index}`}>
