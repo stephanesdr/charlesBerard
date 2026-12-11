@@ -21,9 +21,12 @@ Charles Berard a besoin d’un portfolio professionnel qui présente des projets
 
 ## Expérience cible
 
-- Lecture fluide, typo Neue Montreal (fallback Inter Tight), fond `surface` rose
-- Home : média intro image/vidéo, puis **index sticky par projet** (réf. maisonauge.com) — titre/catégorie/cover à gauche, rangées 1|2 médias à droite
-- Marquee fixe en bas, services uppercase, manifeste encadré, footer `violet-10`
+- Lecture fluide, typo Neue Montreal (fallback Inter Tight), fond `surface` rose en clair, bleu nuit en sombre (suit le réglage du système)
+- Home : le titre entre au centre puis monte, le média d’intro s’ouvre ; au scroll il s’étend jusqu’aux bords de la fenêtre, puis la page défile. Ensuite **index sticky par projet** (réf. maisonauge.com) — titre/catégorie/cover à gauche, rangées 1|2 médias à droite
+- Bandeau défilant fixe en bas, au premier plan, en différence sur les médias qu’il traverse ; services uppercase, manifeste encadré
+- About : même ouverture que la Home, sans média
+- Footer commun Home + About : accroche et coordonnées dans un panneau violet translucide
+- Médias de projet : images ou vidéos (lecture à la demande)
 - Détail : colonne label (services), corps texte large, sidebar résumé, galerie cliquable
 - Menu toujours accessible (fixed header, scroll-hide GSAP)
 - Interface publique et URLs en anglais ; contenu éditorial CMS à traduire séparément

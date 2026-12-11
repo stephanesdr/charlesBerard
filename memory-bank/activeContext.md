@@ -4,29 +4,28 @@
 
 ## Focus actuel
 
-Le titre d’accueil reste centré sur desktop. L’alignement à gauche dès `sm` est retiré.
+Intro Home + About refaite (réf. maisonauge), thème sombre automatique et footer partagé d’après Figma, vidéos uploadables dans les médias de projet. Reste côté contenu : ajouter un poster à la vidéo d’intro et la ré-exporter plus légère.
 
 ## Travail récent
 
-- **About** : wordmark centré dans le hero. Section manifeste retirée de la page et masquée dans Sanity
-- **Intro media** : portrait `66.666dvh` sous 600px ; dès `sm`, paysage inchangé. Bouton lecture visible au survol (glisse depuis la droite, 300ms ease-out), au focus clavier, et en permanence si `hover: none`
+- **Intro Home** : `HomeIntro` (section 200dvh, écran sticky). Entrée en CSS (`.intro-char`, `.intro-title`, `.home-intro-media` dans `globals.css`) : lettres au centre, montée du titre, ouverture du média. Le scroll pilote `--intro-progress` via ScrollTrigger (scrub) : le masque `clip-path` passe du cadre centré au plein écran, puis la scène se libère. Scroll natif, jamais verrouillé
+- **Bandeau** : `SiteMarquee` sans JS, fixe `z-[900]`, `mix-blend-mode: difference`, couleur `--color-marquee`. Masqué pendant l’intro, visible dès `data-intro-released`, puis jusqu’en bas de page
+- **About** : hero Three.js supprimé (`three` désinstallé). Même `IntroTitle` que la Home, sans média ; le contenu éditorial apparaît après la montée (`.intro-follow`)
+- **Thème sombre** : automatique via `prefers-color-scheme`, tokens Figma `#080022` / `#8B9EB9` / `#2EC864` / `#8537F91A`. Exclu du Studio par `[data-studio-root]`
+- **Footer partagé** : `ContactFooter` rendu par le layout sur `/` et `/about`. Contenu `siteSettings.footer`, repli sur `page.about.footer` puis valeurs par défaut
+- **Vidéos** : type Sanity `projectVideo` (MP4 + WebM optionnel + poster + description) pour `project.coverVideo`, `homeRows[].media[]`, `gallery[]`. Lecteur `MediaVideo` : à la demande pour les projets, boucle muette pour l’intro
+- **Images** : loader `next/image` global vers le CDN Sanity (`src/lib/sanity/image-loader.ts`), `sizes` par emplacement, dimensions réelles réservées, point focal du hotspot. Seul le média d’intro est prioritaire
+- **Tests** : 119 tests verts sur desktop, mobile et WebKit. Page de démonstration `/dev/media` (dev uniquement)
 - **Médias home** : plus de scale 1.2 → 1 au scroll dans `ProjectMediaRow`
 - **Dépublier** : `les-tailleurs` et `brussels-food-campus` (brouillons conservés). `pnpm seed` avec le CSV actuel les republie
 - **Cache** : `sanityFetch` fige le HTML (`revalidate: false`). La prod du 20 oct. 2026 ne reflète pas le Sanity publié tant qu’elle n’est pas redéployée. Le cache Next local (`.next/cache`) doit être vidé pour relire le CMS
 - **About Figma** : grille éditoriale 1352px, colonnes 482/656px, rythme 230px, typographies/sections/footer dédiés et responsive mobile
-- **Hero About shader** : `CHARLES / BéRARD` en texture Canvas locale sur plane Three.js subdivisé, déplacement pointer + ombre, géométrie synchronisée au `h1` HTML
-- **Cycle WebGL** : DPR limité, `ResizeObserver`, pause hors viewport, context loss, disposal complet et fallback HTML en reduced-motion/échec WebGL
-- **About Sanity** : objet structuré (hero, standfirst, clients, sections Portable Text, conclusion, footer). Le manifeste reste en base, il n’est plus affiché
+- **About Sanity** : objet structuré (`heroLines`, standfirst, clients, sections Portable Text, conclusion, footer de repli). Le manifeste reste en base, il n’est plus affiché
 - **Navigation active** : état violet dérivé de `usePathname`, lien inactif vert et `aria-current="page"`
-- **Validation About** : géométrie Figma vérifiée à 1512px, fallback mobile/reduced-motion vérifié, 20 tests Playwright verts sur desktop/mobile
 - **Intro media Sanity** : `homeIntroMedia` image ou vidéo MP4/WebM, poster/alt, autoplay silencieux hors reduced-motion et bouton play/pause accessible
-- **Premier viewport Figma** : menu HOME / ABOUT centré sans wordmark secondaire ; titre à 10dvh, média centré à 40dvh avec 12px de débordement sous un viewport 1920×1080 ; marquee en arrière-plan
-- **Marquee first viewport** : couche `z-10` derrière le média `z-30`, fade CSS dès `scrollY > 2`, retour visible uniquement en haut, reduced-motion sans transition
 - **Navigation anglaise** : HOME / ABOUT, route canonique `/about`, redirection permanente `/a-propos`, document Sanity migré et publié
 - **Feature flag** : `PROJECT_LINKS_ENABLED=false` par défaut et configuré sur Vercel (production/preview/development) ; cover statique sans faux lien quand désactivé
 - **Grille home** : conteneur global 90rem, espace sticky/content > 100px, captions 14px, row gap 20dvh / stagger 8dvh
-- **Validation** : typecheck, lint, build et 20 tests Playwright desktop/mobile verts
-- **Playwright e2e** : desktop 1440 + mobile 390, `pnpm test:e2e` (20 tests verts, 4 skips ciblés)
 - **Index home sticky** : `ProjectIndex` / `ProjectBlock` — colonne gauche sticky, rangées `single` (1.65:1) et `pair` (0.77) + légendes
 - **Lenis + GSAP** : smooth scroll sans `overflow:hidden` html/body ; `scrollerProxy`. Pas de zoom scrub sur les médias de l’index
 - **Tokens Figma** : `surface` `#fef5f9`, `ink` `#212a37`, `accent-violet` `#8537f9`, `accent-green` `#2ec864`, `violet-10`
@@ -51,15 +50,18 @@ Le titre d’accueil reste centré sur desktop. L’alignement à gauche dès `s
 | `basePath: "/studio"` obligatoire | Next.js embedded Studio |
 | Fallback data si pas d’env | Build Vercel / CI sans secrets |
 | UI/URLs publiques en anglais | Un seul langage public, sans couche i18n |
-| Dark mode reporté | Attendre la maquette About dédiée |
+| Dark mode automatique, sans bascule | Suit le système dès le premier paint, en CSS seul |
+| Entrée de l’intro en CSS, scroll en GSAP | Démarre au premier paint sans attendre l’hydratation |
+| Vidéos projet à la demande | Aucun octet vidéo téléchargé avant le clic |
+| Footer partagé dans `siteSettings` | Un seul contenu pour Home et About |
 
 ## Prochaines étapes suggérées
 
-1. Renseigner l’image ou la vidéo d’intro dans le singleton Home Sanity
-2. Traduire les contenus éditoriaux CMS encore en français
-3. Déposer `.woff2` Neue Montreal dans `src/fonts/` et basculer `next/font/local`
-4. Activer `PROJECT_LINKS_ENABLED=true` quand les pages projet seront prêtes
-5. Dark mode après validation finale du contenu About
+1. Vidéo d’intro dans Sanity : ajouter un poster et ré-exporter le fichier (15 Mo, index en fin de fichier) en MP4 « fast start » plus léger
+2. Remplir « Paramètres du site → Footer (Home et About) » pour ne plus dépendre du footer About
+3. Traduire les contenus éditoriaux CMS encore en français
+4. Déposer `.woff2` Neue Montreal dans `src/fonts/` et basculer `next/font/local`
+5. Activer `PROJECT_LINKS_ENABLED=true` quand les pages projet seront prêtes
 6. Domaine custom
 
 ## Patterns à respecter
@@ -69,6 +71,9 @@ Le titre d’accueil reste centré sur desktop. L’alignement à gauche dès `s
 - Ne pas committer `.env.local` ni tokens
 - Home : `font-display`, `font-h2`, `font-body`, `font-caption`, `font-tag`
 - Index : `data-project-block` / `data-media-row`
+- Couleurs : passer par les tokens (`surface`, `ink`, `ink-muted`, `accent-text`, `nav-*`), jamais de hex en dur, pour rester valable en sombre
+- Texte Sanity découpé ou testé : `stegaClean` d’abord (`trim()` et `split(/\s+/)` cassent les marqueurs Stega)
+- Médias : `<Media item sizes>` ; `priority` uniquement pour l’image LCP
 - Nouveaux projets sans `orderRank` : `pnpm patch-order-rank` après import bulk
 
 ## Fichiers sensibles

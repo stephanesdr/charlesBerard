@@ -1,14 +1,16 @@
+import { stegaClean } from "@sanity/client/stega";
 import { CustomPortableText } from "@/components/portable-text/CustomPortableText";
+import { IntroTitle } from "@/components/intro/IntroTitle";
 import { getPageBySlug } from "@/lib/sanity/fetch";
-import { AboutFooter } from "./AboutFooter";
+import { cn } from "@/lib/utils";
 import { AboutSection } from "./AboutSection";
-import { AboutShaderHero } from "./shader/AboutShaderHero";
 
 const editorialWidth =
   "mx-auto w-[calc(100%-2rem)] max-w-[84.5rem] sm:w-[calc(100%-3rem)] lg:w-[calc(100%-4rem)]";
 
 function aboutHeroLine(value: string | undefined, fallback: string): string {
-  const source = value?.trim() || fallback;
+  // Nettoyé avant `trim()` : celui-ci tronquerait les marqueurs Stega de la preview.
+  const source = (value ? stegaClean(value).trim() : "") || fallback;
   return source.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase();
 }
 
@@ -26,16 +28,23 @@ export async function AboutPage() {
     );
   }
 
-  const lines: readonly [string, string] = [
+  const title = [
     aboutHeroLine(content.heroLines[0], "CHARLES"),
     aboutHeroLine(content.heroLines[1], "BERARD"),
-  ];
+  ].join(" ");
 
   return (
-    <article className="pb-8 lg:pb-12" data-about-page>
-      <AboutShaderHero lines={lines} />
+    <article data-about-page>
+      {/* Même ouverture que la Home, sans média : le titre entre au centre puis monte. */}
+      <section
+        data-about-hero
+        className="container pt-[10dvh] pb-[clamp(4rem,12dvh,8rem)]"
+      >
+        <IntroTitle title={title} />
+      </section>
 
-      <div className={editorialWidth} data-about-editorial>
+      {/* Le contenu prend la place du média : il apparaît quand le titre a libéré le centre. */}
+      <div className={cn(editorialWidth, "intro-follow")} data-about-editorial>
         <section aria-label="Introduction">
           <p className="m-0 text-[clamp(1.625rem,2.016vw,1.905rem)] leading-[1.2] tracking-[-0.01em]">
             {content.standfirst}
@@ -55,8 +64,6 @@ export async function AboutPage() {
           </p>
         </div>
       </div>
-
-      <AboutFooter footer={content.footer} />
     </article>
   );
 }

@@ -4,10 +4,35 @@ export type ProjectStatus = "realized" | "concept";
 
 export type SanityImage = {
   _type: "image";
+  _key?: string;
   asset?: { _ref: string; _type: "reference" };
-  alt?: string;
-  lqip?: string;
+  alt?: string | null;
+  lqip?: string | null;
+  hotspot?: { x?: number; y?: number } | null;
+  crop?: {
+    top?: number;
+    bottom?: number;
+    left?: number;
+    right?: number;
+  } | null;
 };
+
+export type VideoSource = {
+  url?: string | null;
+  mimeType?: string | null;
+};
+
+/** Vidéo uploadée dans Sanity (`projectVideo`) : covers, rangées et galeries. */
+export type SanityVideo = {
+  _type: "projectVideo";
+  _key?: string;
+  /** WebM optionnel d'abord, puis le MP4 lu par tous les navigateurs. */
+  sources?: (VideoSource | null)[] | null;
+  poster?: SanityImage | null;
+  alt?: string | null;
+};
+
+export type MediaItem = SanityImage | SanityVideo;
 
 export type MediaRowLayout = "single" | "pair";
 
@@ -16,13 +41,14 @@ export type HomeIntroMedia = {
   image?: SanityImage | null;
   poster?: SanityImage | null;
   videoUrl?: string | null;
+  videoMimeType?: string | null;
   alt?: string | null;
 };
 
 export type HomeMediaRow = {
   _key: string;
   layout: MediaRowLayout;
-  media?: SanityImage[];
+  media?: MediaItem[];
   caption?: string | null;
 };
 
@@ -37,8 +63,10 @@ export type Project = {
   summary?: string;
   body?: PortableTextBlock[];
   coverImage?: SanityImage;
+  /** Remplace l'image de couverture quand elle est renseignée ; `coverImage` reste le repli. */
+  coverVideo?: SanityVideo | null;
   homeRows?: HomeMediaRow[];
-  gallery?: SanityImage[];
+  gallery?: MediaItem[];
   projectStatus?: ProjectStatus;
   orderRank?: string;
   order?: number;
@@ -56,9 +84,20 @@ export type NavigationItem = {
   openInNewTab?: boolean;
 };
 
+/** Accroche et coordonnées du footer partagé (Home et About). */
+export type SiteFooterFields = {
+  tagline?: string | null;
+  phone?: string | null;
+  email?: string | null;
+};
+
 export type SiteSettings = {
   siteTitle: string;
   headerNavigation?: NavigationItem[];
+  /** Footer partagé Home + About, éditable dans « Paramètres du site ». */
+  footer?: SiteFooterFields | null;
+  /** Footer historique de la page About : repli tant que `footer` est vide. */
+  aboutFooter?: SiteFooterFields | null;
   footerText?: string;
   footerLinks?: { label: string; href: string; openInNewTab?: boolean }[];
   seo?: { title?: string; description?: string };
@@ -221,6 +260,13 @@ function aboutBlock(
   };
 }
 
+/** Dernier repli du footer partagé quand Sanity ne fournit rien. */
+export const fallbackSiteFooter = {
+  tagline: "Good vibes, hot coffee, big ideas",
+  phone: "+32 477 20 38 05",
+  email: "kisskiss@charlesberard.com",
+} satisfies SiteFooterFields;
+
 const fallbackAboutContent: AboutContent = {
   heroLines: ["CHARLES", "BERARD"],
   standfirst:
@@ -327,11 +373,7 @@ const fallbackAboutContent: AboutContent = {
     "My ground: turning complexity into clear, distinctive and lasting experiences.",
   closing:
     "My path is varied, and I’ll keep it built on sharing, learning and performance.\nReach out, I’d love to walk you through all over a coffee or a call.",
-  footer: {
-    tagline: "Good vibes, hot coffee, big ideas",
-    phone: "+32 477 20 38 05",
-    email: "kisskiss@charlesberard.com",
-  },
+  footer: fallbackSiteFooter,
 };
 
 export const fallbackProjects: Project[] = [

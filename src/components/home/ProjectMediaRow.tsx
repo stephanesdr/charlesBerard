@@ -8,6 +8,10 @@ type ProjectMediaRowProps = {
   projectTitle: string;
 };
 
+// Colonne médias : pleine largeur sur mobile, 7/12 du conteneur (90rem max) dès `lg`.
+const SINGLE_SIZES = "(min-width: 1100px) min(56vw, 50rem), 100vw";
+const PAIR_SIZES = "(min-width: 1100px) min(27vw, 24.5rem), 50vw";
+
 export function ProjectMediaRow({ row, projectTitle }: ProjectMediaRowProps) {
   const isPair = row.layout === "pair";
   const media = row.media ?? [];
@@ -36,16 +40,11 @@ export function ProjectMediaRow({ row, projectTitle }: ProjectMediaRowProps) {
           >
             <div className="absolute inset-0">
               <Media
-                image={item}
+                item={item}
                 fill
-                ratio={ratio}
                 placeholderLabel={projectTitle}
-                alt={`${projectTitle} — media ${index + 1}`}
-                sizes={
-                  isPair
-                    ? "(max-width: 1100px) 50vw, 30vw"
-                    : "(max-width: 1100px) 100vw, 60vw"
-                }
+                alt={item?.alt || `${projectTitle} — media ${index + 1}`}
+                sizes={isPair ? PAIR_SIZES : SINGLE_SIZES}
                 className="h-full w-full"
               />
             </div>

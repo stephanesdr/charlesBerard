@@ -9,8 +9,8 @@
 | Styling | Tailwind CSS v4 | `@import "tailwindcss"`, tokens dans `globals.css` |
 | UI | shadcn base-nova | `button` + thème CB dans `globals.css` |
 | Animation | GSAP + `@gsap/react` + Lenis | ScrollTrigger + scrollerProxy ; pas d’overflow hidden html/body |
-| WebGL | Three.js 0.186 | Hero About local, texture Canvas et shader pointer |
-| Tests | Playwright | `pnpm test:e2e` — desktop 1440, mobile 390 |
+| Images | `next/image` + loader Sanity | `images.loaderFile` → `src/lib/sanity/image-loader.ts` ; le CDN Sanity sert chaque largeur |
+| Tests | Playwright | `pnpm test:e2e` — desktop 1440, mobile 390, WebKit 1440 |
 | Rich text | `@portabletext/react` | |
 | Lightbox | `yet-another-react-lightbox` | |
 | Package manager | pnpm | |
@@ -82,7 +82,8 @@ CharlesBerard/
 ├── scripts/
 │   ├── seed.mjs
 │   └── templates/projets-v2.csv
-├── tests/e2e/           # Playwright
+├── tests/e2e/           # Playwright (fixtures.ts, helpers.ts)
+├── tests/fixtures/      # Vidéo de test servie par /dev/media/video
 ├── docs/                # audit référence + structure contenu
 ├── src/
 │   ├── app/
@@ -90,8 +91,8 @@ CharlesBerard/
 │   │   ├── (site)/              # pages publiques + header/footer
 │   │   ├── studio/              # NextStudio plein viewport
 │   │   └── globals.css
-│   ├── components/        # layout, blocks, about/shader, ui, portable-text, media
-│   ├── lib/sanity/        # client, fetch, fallback, image
+│   ├── components/        # layout, blocks, intro, home, about, ui, portable-text, media
+│   ├── lib/sanity/        # client, fetch, fallback, image, image-loader, media, footer
 │   ├── lib/animation/
 │   ├── sanity/schemaTypes/blocks/  # home page builder
 │   └── sanity/structure/
@@ -105,7 +106,9 @@ CharlesBerard/
 - Interface publique en anglais — `lang="en"` dans le layout
 - Placeholders images tant qu’assets non uploadés
 - Classe Tailwind `container` — max 90rem, padding responsive
-- WebGL About : DPR ≤ 1.75, RAF suspendu hors viewport, fallback reduced-motion
+- Vidéos : Sanity ne transcode pas. MP4 H.264 « fast start » + poster attendus ; rien n’est chargé avant lecture hors intro
+- Thème sombre automatique : toute couleur passe par un token de `globals.css`
+- Tests : importer `test` depuis `tests/e2e/fixtures.ts` (vidéo locale à la place des fichiers Sanity, contournement WebKit du serveur de dev)
 - `suppressHydrationWarning` sur `<html>` / `<body>` — extensions navigateur modifient le DOM racine en dev
 
 ## Intégrations futures (phase 2)

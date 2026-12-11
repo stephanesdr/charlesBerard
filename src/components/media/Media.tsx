@@ -1,27 +1,50 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
-import Lightbox from "yet-another-react-lightbox";
-import "yet-another-react-lightbox/styles.css";
+import type { CSSProperties } from "react";
 import { cn } from "@/lib/utils";
-import { urlFor } from "@/lib/sanity/image";
-import type { SanityImage } from "@/lib/sanity/fallback-data";
+import { imageSrc, urlFor } from "@/lib/sanity/image";
+import {
+  hasImageAsset,
+  imageDimensions,
+  imageObjectPosition,
+  isVideoItem,
+  resolveVideoSources,
+  videoPoster,
+  type ImageWithAsset,
+} from "@/lib/sanity/media";
+import type { MediaItem, SanityImage } from "@/lib/sanity/fallback-data";
+import { LightboxButton, LightboxProvider } from "./Lightbox";
+import type { LightboxSlide } from "./LightboxDialog";
+import { MediaVideo } from "./MediaVideo";
+
+const DEFAULT_SIZES = "(max-width: 600px) 100vw, 66vw";
+const LIGHTBOX_WIDTHS = [640, 1080, 1600, 2400];
 
 type MediaProps = {
-  image?: SanityImage | null;
+  /** Image ou vidéo Sanity. Absent ou inutilisable : placeholder. */
+  item?: MediaItem | null;
   alt?: string;
-  priority?: boolean;
-  className?: string;
-  lightbox?: boolean;
-  placeholderLabel?: string;
+  /** Largeur occupée à l'écran : pilote le candidat du `srcset` réellement téléchargé. */
   sizes?: string;
-  ratio?: string;
+  /** Remplit le cadre parent (position non statique, ratio fixé par le parent). */
   fill?: boolean;
-  loading?: "lazy" | "eager";
+  /** Ratio réservé hors `fill`, ex. `2 / 3`. Par défaut : celui du média. */
+  ratio?: string;
+  /**
+   * À réserver à la première grande image de la page (LCP) : chargée tout de suite,
+   * en priorité haute. Toutes les autres sont différées.
+   */
+  priority?: boolean;
+  /** Images : ouvre la visionneuse plein écran. */
+  lightbox?: boolean;
+  /** Vidéos : lecteur à la demande, ou poster seul (ex. dans un lien). */
+  video?: "player" | "poster";
+  /** Image utilisée quand une vidéo n'a pas de poster (ex. `coverImage`). */
+  posterFallback?: SanityImage | null;
+  placeholderLabel?: string;
+  className?: string;
 };
 
-function PlaceholderImage({
+function Placeholder({
   label,
   className,
   fill,
@@ -32,6 +55,8 @@ function PlaceholderImage({
 }) {
   return (
     <div
+      role="img"
+      aria-label={`Image placeholder — ${label}`}
       className={cn(
         "flex items-center justify-center",
         "bg-gradient-to-br from-ink/10 via-violet-10 to-accent-green/20",
@@ -39,152 +64,278 @@ function PlaceholderImage({
         fill ? "absolute inset-0 h-full w-full" : "aspect-[4/3] w-full",
         className,
       )}
-      aria-label={`Image placeholder — ${label}`}
     >
       {label}
     </div>
   );
 }
 
-export function Media({
+function ratioStyle(ratio: string | undefined): CSSProperties | undefined {
+  return ratio ? { aspectRatio: ratio.replace("/", " / ") } : undefined;
+}
+
+type MediaImageProps = {
+  image: ImageWithAsset;
+  alt: string;
+  sizes: string;
+  fill?: boolean;
+  ratio?: string;
+  priority?: boolean;
+  className?: string;
+};
+
+function MediaImage({
   image,
   alt,
+  sizes,
+  fill = false,
+  ratio,
   priority = false,
   className,
-  lightbox = false,
-  placeholderLabel = "Image",
-  sizes = "(max-width: 768px) 100vw, 66vw",
-  ratio,
-  fill = false,
-  loading,
-}: MediaProps) {
-  const [open, setOpen] = useState(false);
-  const hasAsset = image?.asset?._ref;
-  const resolvedAlt = alt ?? image?.alt ?? placeholderLabel;
-  const aspectStyle = ratio && !fill ? { aspectRatio: ratio.replace("/", " / ") } : undefined;
+}: MediaImageProps) {
+  const src = imageSrc(image);
+  const objectPosition = imageObjectPosition(image);
+  const blur = image.lqip
+    ? { placeholder: "blur" as const, blurDataURL: image.lqip }
+    : {};
+  const loading = priority
+    ? { loading: "eager" as const, fetchPriority: "high" as const }
+    : { loading: "lazy" as const };
 
-  if (!hasAsset) {
-    if (fill) {
-      return (
-        <PlaceholderImage label={placeholderLabel} className={className} fill />
-      );
-    }
+  if (fill) {
     return (
-      <div style={aspectStyle} className="relative w-full overflow-hidden">
-        <PlaceholderImage label={placeholderLabel} className={className} />
+      <Image
+        src={src}
+        alt={alt}
+        fill
+        sizes={sizes}
+        className={cn("object-cover", className)}
+        style={objectPosition ? { objectPosition } : undefined}
+        {...loading}
+        {...blur}
+      />
+    );
+  }
+
+  // Dimensions réelles : la place est réservée avant le chargement, sans saut de mise en page.
+  const dimensions = imageDimensions(image) ?? { width: 1600, height: 1200 };
+
+  return (
+    <Image
+      src={src}
+      alt={alt}
+      width={dimensions.width}
+      height={dimensions.height}
+      sizes={sizes}
+      className={cn("h-auto w-full object-cover", className)}
+      style={{
+        ...ratioStyle(ratio),
+        ...(objectPosition ? { objectPosition } : {}),
+      }}
+      {...loading}
+      {...blur}
+    />
+  );
+}
+
+function lightboxSlide(image: ImageWithAsset, alt: string): LightboxSlide {
+  const dimensions = imageDimensions(image);
+  const largest = LIGHTBOX_WIDTHS[LIGHTBOX_WIDTHS.length - 1];
+  const urlAt = (width: number) =>
+    urlFor(image).width(width).fit("max").auto("format").url();
+
+  if (!dimensions) return { src: urlAt(largest), alt };
+
+  const widths = LIGHTBOX_WIDTHS.filter((width) => width < dimensions.width);
+  widths.push(Math.min(dimensions.width, largest));
+  const heightAt = (width: number) =>
+    Math.round((width * dimensions.height) / dimensions.width);
+
+  return {
+    src: urlAt(widths[widths.length - 1]),
+    alt,
+    width: widths[widths.length - 1],
+    height: heightAt(widths[widths.length - 1]),
+    srcSet: widths.map((width) => ({
+      src: urlAt(width),
+      width,
+      height: heightAt(width),
+    })),
+  };
+}
+
+/** Ratio réservé pour une vidéo hors `fill` : celui demandé, du poster, ou 16/9. */
+function videoFrameStyle(
+  ratio: string | undefined,
+  poster: SanityImage | null,
+): CSSProperties {
+  if (ratio) return { aspectRatio: ratio.replace("/", " / ") };
+  const dimensions = imageDimensions(poster);
+  return {
+    aspectRatio: dimensions
+      ? `${dimensions.width} / ${dimensions.height}`
+      : "16 / 9",
+  };
+}
+
+/**
+ * Cadre média unique : image, vidéo ou placeholder.
+ * Rendu côté serveur ; seuls le lecteur vidéo et la visionneuse sont des composants client.
+ */
+export function Media({
+  item,
+  alt,
+  sizes = DEFAULT_SIZES,
+  fill = false,
+  ratio,
+  priority = false,
+  lightbox = false,
+  video = "player",
+  posterFallback,
+  placeholderLabel = "Image",
+  className,
+}: MediaProps) {
+  if (isVideoItem(item)) {
+    const sources = resolveVideoSources(item.sources);
+    const poster = videoPoster(item, posterFallback);
+    const label = alt ?? item.alt ?? placeholderLabel;
+    const showPlayer = video === "player" && sources.length > 0;
+
+    const still = poster ? (
+      <MediaImage
+        image={poster}
+        // Sous le lecteur, le poster est décoratif : la vidéo porte le nom accessible.
+        alt={showPlayer ? "" : label}
+        sizes={sizes}
+        fill
+        priority={priority}
+        className={className}
+      />
+    ) : (
+      <Placeholder label={placeholderLabel} className={className} fill />
+    );
+
+    const content = showPlayer ? (
+      <MediaVideo sources={sources} label={label}>
+        {still}
+      </MediaVideo>
+    ) : (
+      still
+    );
+
+    if (fill) return content;
+
+    return (
+      <div
+        className="relative w-full overflow-hidden"
+        style={videoFrameStyle(ratio, poster)}
+      >
+        {content}
       </div>
     );
   }
 
-  const src = urlFor(image).width(1600).auto("format").url();
-  const blur =
-    image.lqip
-      ? { blurDataURL: image.lqip, placeholder: "blur" as const }
-      : undefined;
+  if (!hasImageAsset(item)) {
+    if (fill) {
+      return <Placeholder label={placeholderLabel} className={className} fill />;
+    }
+    return (
+      <div style={ratioStyle(ratio)} className="relative w-full overflow-hidden">
+        <Placeholder label={placeholderLabel} className={className} />
+      </div>
+    );
+  }
 
-  const img = fill ? (
-    <Image
-      src={src}
+  const resolvedAlt = alt ?? item.alt ?? placeholderLabel;
+  const image = (
+    <MediaImage
+      image={item}
       alt={resolvedAlt}
-      fill
       sizes={sizes}
+      fill={fill}
+      ratio={ratio}
       priority={priority}
-      loading={priority ? undefined : loading ?? "lazy"}
-      className={cn("object-cover", className)}
-      {...blur}
-    />
-  ) : (
-    <Image
-      src={src}
-      alt={resolvedAlt}
-      width={1600}
-      height={1200}
-      sizes={sizes}
-      priority={priority}
-      loading={priority ? undefined : loading ?? "lazy"}
-      className={cn("h-auto w-full object-cover", className)}
-      style={aspectStyle}
-      {...blur}
+      className={className}
     />
   );
 
-  if (!lightbox) return img;
+  if (!lightbox) return image;
 
   return (
-    <>
-      <button
-        type="button"
-        className="relative block h-full w-full cursor-zoom-in border-0 bg-transparent p-0"
-        onClick={() => setOpen(true)}
-        aria-label={`Open ${resolvedAlt} in fullscreen`}
+    <LightboxProvider slides={[lightboxSlide(item, resolvedAlt)]}>
+      <LightboxButton
+        index={0}
+        label={`Open ${resolvedAlt} in fullscreen`}
+        className={fill ? "h-full" : undefined}
       >
-        {img}
-      </button>
-      <Lightbox
-        open={open}
-        close={() => setOpen(false)}
-        slides={[{ src, alt: resolvedAlt }]}
-      />
-    </>
+        {image}
+      </LightboxButton>
+    </LightboxProvider>
   );
 }
 
 type MediaGalleryProps = {
-  images?: SanityImage[];
+  items?: MediaItem[] | null;
   title?: string;
 };
 
-export function MediaGallery({ images, title }: MediaGalleryProps) {
-  const [open, setOpen] = useState(false);
-  const [index, setIndex] = useState(0);
+const GALLERY_SIZES = "(max-width: 600px) 100vw, 50vw";
 
-  const slides =
-    images
-      ?.filter((img) => img.asset?._ref)
-      .map((img) => ({
-        src: urlFor(img).width(2000).auto("format").url(),
-        alt: img.alt || title || "Image",
-      })) ?? [];
+/** Galerie mixte : les images ouvrent la visionneuse, les vidéos se lisent sur place. */
+export function MediaGallery({ items, title }: MediaGalleryProps) {
+  const fallbackLabel = title || "Gallery";
+  const entries = (items ?? []).filter(
+    (item) => isVideoItem(item) || hasImageAsset(item),
+  );
 
-  if (!slides.length) {
+  if (!entries.length) {
     return (
-      <div className="grid gap-5 grid-cols-1 sm:grid-cols-2">
-        <PlaceholderImage label={title || "Gallery"} />
-        <PlaceholderImage label={title || "Gallery"} />
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Placeholder label={fallbackLabel} />
+        <Placeholder label={fallbackLabel} />
       </div>
     );
   }
 
+  const slides: LightboxSlide[] = [];
+  const cells = entries.map((item, position) => {
+    const key = item._key ?? `${item._type}-${position}`;
+
+    if (isVideoItem(item)) {
+      return (
+        <Media
+          key={key}
+          item={item}
+          sizes={GALLERY_SIZES}
+          placeholderLabel={fallbackLabel}
+        />
+      );
+    }
+
+    if (!hasImageAsset(item)) return null;
+
+    const alt = item.alt || fallbackLabel;
+    const slideIndex = slides.push(lightboxSlide(item, alt)) - 1;
+
+    return (
+      <LightboxButton
+        key={key}
+        index={slideIndex}
+        label={`Open ${alt} in fullscreen`}
+      >
+        <MediaImage image={item} alt={alt} sizes={GALLERY_SIZES} />
+      </LightboxButton>
+    );
+  });
+
   return (
-    <>
-      <div className="grid gap-5 grid-cols-1 sm:grid-cols-2">
-        {slides.map((slide, i) => (
-          <button
-            key={slide.src}
-            type="button"
-            className="cursor-zoom-in border-0 bg-transparent p-0"
-            onClick={() => {
-              setIndex(i);
-              setOpen(true);
-            }}
-          >
-            <Image
-              src={slide.src}
-              alt={slide.alt}
-              width={1200}
-              height={900}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              className="h-auto w-full object-cover"
-            />
-          </button>
-        ))}
+    <LightboxProvider slides={slides}>
+      <div
+        data-media-gallery
+        className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2"
+      >
+        {cells}
       </div>
-      <Lightbox
-        open={open}
-        close={() => setOpen(false)}
-        index={index}
-        slides={slides}
-      />
-    </>
+    </LightboxProvider>
   );
 }

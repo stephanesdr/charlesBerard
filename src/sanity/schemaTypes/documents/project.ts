@@ -60,8 +60,17 @@ export const project = defineType({
       title: "Image de couverture",
       type: "image",
       options: { hotspot: true },
+      description:
+        "Ratio 2:3. Sert aussi d’image de partage et de poster de repli si une vidéo de couverture est ajoutée.",
       validation: (rule) =>
         rule.required().warning("Requise pour l’index home (ratio 2:3)."),
+    }),
+    defineField({
+      name: "coverVideo",
+      title: "Vidéo de couverture (optionnelle)",
+      type: "projectVideo",
+      description:
+        "Remplace l’image de couverture là où elle est affichée. L’image reste nécessaire : elle sert de poster de repli et d’image de partage.",
     }),
     defineField({
       name: "homeRows",
@@ -69,7 +78,7 @@ export const project = defineType({
       type: "array",
       of: [defineArrayMember({ type: "homeMediaRow" })],
       description:
-        "Index home : une ou deux rangées (1 média ou 2 médias + légende). Alternance automatique si vide.",
+        "Index home : une ou deux rangées (1 média ou 2 médias + légende), images ou vidéos. Alternance automatique si vide.",
     }),
     defineField({
       name: "gallery",
@@ -83,7 +92,10 @@ export const project = defineType({
             defineField({ name: "alt", title: "Alt", type: "string" }),
           ],
         }),
+        defineArrayMember({ type: "projectVideo" }),
       ],
+      description:
+        "Images et vidéos de la page projet. Les vidéos se lisent sur place, à la demande.",
     }),
     defineField({
       name: "projectStatus",

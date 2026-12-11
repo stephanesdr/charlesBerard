@@ -42,5 +42,13 @@ export default defineConfig({
         hasTouch: true,
       },
     },
+    {
+      // Moteur de Safari : sticky, clip-path, mix-blend-mode et lecture vidéo.
+      name: "webkit",
+      use: {
+        ...devices["Desktop Safari"],
+        viewport: { width: 1440, height: 900 },
+      },
+    },
   ],
 });

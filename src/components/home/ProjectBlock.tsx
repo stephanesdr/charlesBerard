@@ -1,22 +1,19 @@
-"use client";
-
 import Link from "next/link";
 import { stegaClean } from "@sanity/client/stega";
 import type { ResolvedHomeProject } from "@/lib/sanity/fallback-data";
+import { projectCoverMedia } from "@/lib/sanity/media";
 import { Media } from "@/components/media/Media";
 import { ProjectMediaRow } from "./ProjectMediaRow";
 
 type ProjectBlockProps = {
   item: ResolvedHomeProject;
-  priority?: boolean;
   projectLinksEnabled: boolean;
 };
 
-export function ProjectBlock({
-  item,
-  priority = false,
-  projectLinksEnabled,
-}: ProjectBlockProps) {
+// Colonne sticky : moitié du conteneur sur mobile, 3/12 du conteneur (90rem max) dès `lg`.
+const COVER_SIZES = "(min-width: 1100px) min(24vw, 21.5rem), 50vw";
+
+export function ProjectBlock({ item, projectLinksEnabled }: ProjectBlockProps) {
   const { project, rows } = item;
   const slug = stegaClean(project.slug) || project.slug;
   const href = `/projets/${slug}`;
@@ -26,19 +23,15 @@ export function ProjectBlock({
     "Art direction";
 
   const cover = (
-    <div
-      className="relative"
-      data-lcp={priority ? "true" : undefined}
-      style={{ aspectRatio: "2 / 3" }}
-    >
+    <div className="relative" style={{ aspectRatio: "2 / 3" }}>
       <Media
-        image={project.coverImage}
+        item={projectCoverMedia(project)}
         fill
-        ratio="2 / 3"
-        priority={priority}
+        // Dans un lien, une cover vidéo reste un poster : pas de bouton imbriqué dans le lien.
+        video={projectLinksEnabled ? "poster" : "player"}
         placeholderLabel={project.title}
         alt={`Cover — ${project.title}`}
-        sizes="(max-width: 1100px) 50vw, 16vw"
+        sizes={COVER_SIZES}
       />
     </div>
   );
@@ -53,7 +46,7 @@ export function ProjectBlock({
         className="flex w-full flex-col justify-end lg:sticky lg:top-0 lg:h-dvh lg:w-3/12 lg:pb-[15dvh]"
       >
         <h2 className="font-h2 m-0 uppercase text-ink">{project.title}</h2>
-        <p className="mt-3 font-tag uppercase tracking-[0.6px] text-ink/70">
+        <p className="mt-3 font-tag uppercase tracking-[0.6px] text-ink-muted">
           {category}
           {project.projectStatus === "concept" ? " — Concept" : ""}
         </p>

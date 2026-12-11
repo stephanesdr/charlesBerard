@@ -53,8 +53,10 @@ export const aboutContent = defineType({
     }),
     defineField({
       name: "footer",
-      title: "Footer",
+      title: "Footer (repli)",
       type: "aboutFooter",
+      description:
+        "Repris sur la Home et About tant que « Paramètres du site → Footer (Home et About) » est vide. Une fois ce dernier rempli, ce bloc n’est plus affiché.",
       validation: (rule) => rule.required(),
     }),
   ],

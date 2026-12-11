@@ -67,6 +67,28 @@ Miroir versionné dans le repo : `scripts/templates/projets-v2.csv` (identique �
   - `homeProjectIndexSection.projects[]` → **legacy**, caché. L’index public liste tous les projets publiés, triés par `orderRank` (« Projets (ordre) »)
   - `homeProjectIndexSection.rows` → **legacy**, caché, ignoré par l’index
 
+## Vidéos
+
+| Emplacement | Champ Sanity | Lecture |
+|-------------|--------------|---------|
+| Intro de la home | `homeIntroSection.media` (`kind: video`, un fichier MP4 ou WebM + poster) | Boucle muette, lancée une fois le média apparu |
+| Cover projet | `project.coverVideo` (optionnel, remplace `coverImage` à l’affichage) | À la demande ; poster seul quand la cover est un lien |
+| Rangées home | `project.homeRows[].media[]` : image ou `projectVideo` | À la demande |
+| Galerie projet | `project.gallery[]` : image ou `projectVideo` | À la demande, sur place (hors visionneuse) |
+
+Un `projectVideo` contient un MP4 (obligatoire), une variante WebM (optionnelle), un poster et une description.
+
+- **Sanity ne convertit pas les vidéos.** Le fichier est diffusé tel qu’il est uploadé : exporter en MP4 H.264, 1080p maximum, « optimisé pour le web » (fast start), quelques Mo.
+- **Toujours ajouter un poster.** Il s’affiche tout de suite, en plusieurs tailles selon l’écran, et reste en place si la vidéo ne peut pas être lue. Sans poster, le cadre reste vide jusqu’au lancement.
+- `coverImage` reste nécessaire avec une cover vidéo : poster de repli et image de partage.
+- Hors intro, aucune vidéo n’est téléchargée avant le clic sur lecture.
+
+Prévisualisation sans contenu Sanity : `/dev/media` (serveur de dev uniquement).
+
+## Footer (Home et About)
+
+`siteSettings.footer` (« Paramètres du site → Footer (Home et About) ») : accroche, téléphone, e-mail. Tant que ce bloc est vide, le footer historique de la page About (`page.about.footer`) est repris sur les deux pages. Les autres pages gardent `footerText` / `footerLinks`.
+
 ## Seed
 
 Depuis le miroir repo (défaut) :
@@ -82,7 +104,7 @@ curl -sL "https://docs.google.com/spreadsheets/d/1yLcbjm6QTVtzUvIui47mzSf6LQqLyR
 CSV_PATH=/tmp/projets-v2.csv pnpm seed
 ```
 
-Le seed fusionne les champs v2 sans écraser `coverImage` / `gallery` / `homeRows.media` déjà en CMS. Colonnes v1 (`titre,service,résumé,texte`) restent lisibles. Les colonnes `cover` / `rowN_media_*` (liens) ne sont pas encore importées — prochain plan : téléchargement des assets + upload Sanity.
+Le seed fusionne les champs v2 sans écraser `coverImage` / `coverVideo` / `gallery` / `homeRows.media` déjà en CMS, ni le footer partagé. `pnpm import-images` remplace les images mais conserve les vidéos ajoutées dans le Studio. Colonnes v1 (`titre,service,résumé,texte`) restent lisibles. Les colonnes `cover` / `rowN_media_*` (liens) ne sont pas encore importées — prochain plan : téléchargement des assets + upload Sanity.
 
 Attention CSV : toute valeur contenant une virgule doit être entre guillemets (Sheets le fait automatiquement à l’export).
 

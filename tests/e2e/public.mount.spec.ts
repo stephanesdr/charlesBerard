@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("public documents mount", () => {
   test("home, about and a project page render without a Next error", async ({

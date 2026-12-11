@@ -20,9 +20,9 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         /* Charles Berard — nav area-font */
         navPrimary:
-          "rounded-full border-transparent bg-accent-violet text-surface hover:bg-accent-violet/90",
+          "rounded-full border-transparent bg-nav-active text-nav-active-ink hover:bg-nav-active/90",
         navSecondary:
-          "rounded-full border-transparent bg-accent-green text-ink hover:bg-accent-green/90",
+          "rounded-full border-transparent bg-nav-idle text-nav-idle-ink hover:bg-nav-idle/90",
       },
       size: {
         default:

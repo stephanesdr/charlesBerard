@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 
 test.describe("home smoke", () => {
   test("homepage responds and shows header + project index", async ({

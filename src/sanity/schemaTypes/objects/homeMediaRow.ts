@@ -31,7 +31,9 @@ export const homeMediaRow = defineType({
             defineField({ name: "alt", title: "Alt", type: "string" }),
           ],
         }),
+        defineArrayMember({ type: "projectVideo" }),
       ],
+      description: "Images ou vidéos. Les vidéos se lisent à la demande.",
       validation: (rule) => rule.max(2),
     }),
     defineField({
@@ -42,12 +44,19 @@ export const homeMediaRow = defineType({
     }),
   ],
   preview: {
-    select: { layout: "layout", caption: "caption", media: "media.0" },
-    prepare({ layout, caption, media }) {
+    select: {
+      layout: "layout",
+      caption: "caption",
+      first: "media.0",
+      firstPoster: "media.0.poster",
+    },
+    prepare({ layout, caption, first, firstPoster }) {
+      // Une vidéo n’est pas une image : son poster sert de vignette.
+      const media = first?._type === "projectVideo" ? firstPoster : first;
       return {
         title: layout === "pair" ? "Rangée paire" : "Rangée simple",
         subtitle: caption || "Sans légende",
-        media,
+        media: media?.asset ? media : undefined,
       };
     },
   },

@@ -4,19 +4,18 @@ import type {
   HomeSection,
   ResolvedHomeProjectIndexSection,
 } from "@/lib/sanity/fallback-data";
-import { HeroTitle } from "@/components/home/HeroTitle";
+import { IntroTitle } from "@/components/intro/IntroTitle";
+import { HomeIntro } from "@/components/home/HomeIntro";
 import { SiteMarquee } from "@/components/home/SiteMarquee";
 import { ServicesStatement } from "@/components/home/ServicesStatement";
 import { HomeIntroMedia } from "@/components/home/HomeIntroMedia";
 import { ManifestoBox } from "@/components/home/ManifestoBox";
 import { ProjectIndex } from "@/components/home/ProjectIndex";
-import { HomeFooter } from "@/components/home/HomeFooter";
 
 type HomeSectionsProps = {
   sections: HomeSection[];
   heroTitle: string;
   marqueeText: string;
-  siteTitle: string;
   projectLinksEnabled: boolean;
 };
 
@@ -32,7 +31,6 @@ export function HomeSections({
   sections,
   heroTitle,
   marqueeText,
-  siteTitle,
   projectLinksEnabled,
 }: HomeSectionsProps) {
   const intro = sections.find(
@@ -42,10 +40,13 @@ export function HomeSections({
 
   return (
     <>
-      <div data-home-hero-stage className="relative h-[105dvh]">
-        <HeroTitle title={heroTitle} />
+      <HomeIntro>
+        <div data-home-section="hero" className="home-intro-title container">
+          <IntroTitle title={heroTitle} />
+        </div>
         <HomeIntroMedia media={intro?.media} />
-      </div>
+      </HomeIntro>
+      {/* Doit suivre la scène d'intro : son apparition en dépend (sélecteur CSS `~`). */}
       <SiteMarquee text={marqueeText} />
       {sections.map((section) => {
         if (section._type === "homeIntroSection") {
@@ -75,7 +76,6 @@ export function HomeSections({
 
         return null;
       })}
-      <HomeFooter siteTitle={siteTitle} />
     </>
   );
 }

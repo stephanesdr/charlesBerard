@@ -18,6 +18,8 @@ Portfolio éditorial pour **Charles Berard**, direction graphique indépendante 
 - Pages projet `/projets/[slug]` avec Portable Text + galerie lightbox
 - Pages `/about` et `/contact` (contenu CMS + seed), redirection `/a-propos` → `/about`
 - Média d’introduction CMS : image ou vidéo silencieuse en boucle avec contrôle accessible
+- Intro animée commune Home / About, thème sombre automatique, footer partagé éditable
+- Vidéos uploadables dans les médias de projet (cover, rangées, galerie)
 - Liens vers les détails projet pilotés par `PROJECT_LINKS_ENABLED` (désactivés par défaut)
 - Sanity embedded Studio `/studio`
 - Images placeholder jusqu’à assets client

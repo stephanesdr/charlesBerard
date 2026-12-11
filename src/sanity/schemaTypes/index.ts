@@ -6,6 +6,8 @@ import { homeProjectRow } from "./blocks/homeProjectRow";
 import { homeProjectIndexSection } from "./blocks/homeProjectIndexSection";
 import { homeMediaRow } from "./objects/homeMediaRow";
 import { homeIntroMedia } from "./objects/homeIntroMedia";
+import { projectVideo } from "./objects/projectVideo";
+import { siteFooter } from "./objects/siteFooter";
 import { aboutEditorialSection } from "./objects/aboutEditorialSection";
 import { aboutFooter } from "./objects/aboutFooter";
 import { aboutContent } from "./objects/aboutContent";
@@ -23,6 +25,8 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   link,
   navigationItem,
   seo,
+  projectVideo,
+  siteFooter,
   homeMediaRow,
   homeIntroMedia,
   aboutEditorialSection,

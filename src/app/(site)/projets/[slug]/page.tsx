@@ -28,9 +28,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   const title = project.seo?.title || `${project.title} — Charles Berard`;
   const description = project.seo?.description || project.summary;
+  // Partage social : toujours une image. Une cover vidéo prête son poster en dernier recours.
   const image = project.seo?.ogImage?.asset
     ? project.seo.ogImage
-    : project.coverImage;
+    : project.coverImage?.asset
+      ? project.coverImage
+      : project.coverVideo?.poster;
   const imageUrl = ogImageUrl(image);
   const canonical = `${siteUrl}/projets/${slug}`;
 

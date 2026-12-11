@@ -5,6 +5,7 @@ import {
   fallbackContactPage,
   fallbackHome,
   fallbackProjects,
+  fallbackSiteFooter,
   fallbackSiteSettings,
   type Home,
   type HomeMediaRow,
@@ -18,14 +19,44 @@ import {
   type RowLayout,
   type SiteSettings,
 } from "./fallback-data";
+import { resolveSiteFooter, type SiteFooterContent } from "./footer";
+import {
+  isVideoItem,
+  normalizeMediaItem,
+  normalizeMediaList,
+  projectCoverMedia,
+} from "./media";
 
 const imageProjection = `
   _type,
+  _key,
   alt,
   hotspot,
   crop,
   asset,
   "lqip": asset->metadata.lqip
+`;
+
+// Vidéo `projectVideo` : WebM optionnel d'abord, puis le MP4 lu partout.
+const videoFields = `
+  "sources": [
+    videoWebm.asset->{ url, mimeType },
+    video.asset->{ url, mimeType }
+  ],
+  poster{ ${imageProjection} }
+`;
+
+const videoProjection = `
+  _type,
+  _key,
+  alt,
+  ${videoFields}
+`;
+
+// Élément d'un tableau mixte : image historique ou vidéo.
+const mediaItemProjection = `
+  ${imageProjection},
+  _type == "projectVideo" => { ${videoFields} }
 `;
 
 const projectListFields = `
@@ -39,12 +70,13 @@ const projectListFields = `
   services,
   summary,
   coverImage{ ${imageProjection} },
-  gallery[]{ ${imageProjection} },
+  coverVideo{ ${videoProjection} },
+  gallery[]{ ${mediaItemProjection} },
   homeRows[]{
     _key,
     layout,
     caption,
-    media[]{ ${imageProjection} }
+    media[]{ ${mediaItemProjection} }
   },
   seo{
     title,
@@ -64,13 +96,14 @@ const projectFields = `
   summary,
   body,
   coverImage{ ${imageProjection} },
+  coverVideo{ ${videoProjection} },
   homeRows[]{
     _key,
     layout,
     caption,
-    media[]{ ${imageProjection} }
+    media[]{ ${mediaItemProjection} }
   },
-  gallery[]{ ${imageProjection} },
+  gallery[]{ ${mediaItemProjection} },
   projectStatus,
   orderRank,
   order,
@@ -81,6 +114,24 @@ const projectFields = `
   }
 `;
 
+/**
+ * Aligne un projet venu de Sanity sur les types du front : tableaux mixtes
+ * image / vidéo filtrés, anciens contenus (images seules) conservés tels quels.
+ */
+function normalizeProject(project: Project): Project {
+  const coverVideo = normalizeMediaItem(project.coverVideo);
+
+  return {
+    ...project,
+    coverVideo: isVideoItem(coverVideo) ? coverVideo : null,
+    gallery: normalizeMediaList(project.gallery),
+    homeRows: project.homeRows?.map((row) => ({
+      ...row,
+      media: normalizeMediaList(row.media),
+    })),
+  };
+}
+
 export async function getProjects(): Promise<Project[]> {
   if (!isSanityConfigured) return fallbackProjects;
 
@@ -89,7 +140,7 @@ export async function getProjects(): Promise<Project[]> {
       query: `*[_type == "project"] | order(orderRank asc, order asc, _createdAt desc) { ${projectFields} }`,
     });
     const list = projects as Project[] | null;
-    return list?.length ? list : fallbackProjects;
+    return list?.length ? list.map(normalizeProject) : fallbackProjects;
   } catch {
     return fallbackProjects;
   }
@@ -106,7 +157,9 @@ export async function getProjectBySlug(slug: string): Promise<Project | null> {
       params: { slug },
     });
     const doc = project as Project | null;
-    return doc ?? fallbackProjects.find((p) => p.slug === slug) ?? null;
+    return doc
+      ? normalizeProject(doc)
+      : (fallbackProjects.find((p) => p.slug === slug) ?? null);
   } catch {
     return fallbackProjects.find((p) => p.slug === slug) ?? null;
   }
@@ -122,6 +175,8 @@ export async function getSiteSettings(
       query: `*[_type == "siteSettings"][0] {
         siteTitle,
         headerNavigation,
+        footer{ tagline, phone, email },
+        "aboutFooter": *[_type == "page" && slug.current == "about"][0].about.footer{ tagline, phone, email },
         footerText,
         footerLinks,
         seo
@@ -132,6 +187,18 @@ export async function getSiteSettings(
   } catch {
     return fallbackSiteSettings;
   }
+}
+
+/**
+ * Footer partagé Home + About : « Paramètres du site → Footer », sinon le footer
+ * historique de la page About, sinon les valeurs par défaut.
+ */
+export function getSiteFooter(settings: SiteSettings): SiteFooterContent {
+  return resolveSiteFooter(
+    settings.footer,
+    settings.aboutFooter,
+    fallbackSiteFooter,
+  );
 }
 
 const homeQuery = `*[_type == "home"][0] {
@@ -148,7 +215,8 @@ const homeQuery = `*[_type == "home"][0] {
       alt,
       image{ ${imageProjection} },
       poster{ ${imageProjection} },
-      "videoUrl": video.asset->url
+      "videoUrl": video.asset->url,
+      "videoMimeType": video.asset->mimeType
     },
     "projects": projects[]->{ ${projectListFields} },
     rows[]{
@@ -186,7 +254,7 @@ function normalizeMediaRow(
   fallbackKey: string,
 ): HomeMediaRow {
   const layout: MediaRowLayout = row.layout === "pair" ? "pair" : "single";
-  const media = (row.media ?? []).filter(Boolean);
+  const media = normalizeMediaList(row.media);
   return {
     _key: row._key || fallbackKey,
     layout,
@@ -206,8 +274,9 @@ export function synthesizeHomeRows(
   }
 
   const startWithSingle = index % 2 === 0;
-  const cover = project.coverImage ? [project.coverImage] : [];
-  const gallery = (project.gallery ?? []).filter(Boolean).slice(0, 2);
+  const coverItem = projectCoverMedia(project);
+  const cover = coverItem ? [coverItem] : [];
+  const gallery = normalizeMediaList(project.gallery).slice(0, 2);
   const caption = project.summary ?? null;
 
   return startWithSingle

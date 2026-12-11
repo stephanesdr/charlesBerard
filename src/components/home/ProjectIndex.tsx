@@ -16,11 +16,10 @@ export function ProjectIndex({
 
   return (
     <section data-home-section="index" className="relative z-30">
-      {projects.map((item, index) => (
+      {projects.map((item) => (
         <ProjectBlock
           key={item.project._id}
           item={item}
-          priority={index === 0}
           projectLinksEnabled={projectLinksEnabled}
         />
       ))}

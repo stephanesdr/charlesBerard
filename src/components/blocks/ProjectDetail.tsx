@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import type { Project } from "@/lib/sanity/fallback-data";
+import { projectCoverMedia } from "@/lib/sanity/media";
 import { CustomPortableText } from "@/components/portable-text/CustomPortableText";
 import { Media, MediaGallery } from "@/components/media/Media";
 
@@ -30,17 +31,17 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
             </p>
           )}
           <Media
-            image={project.coverImage}
+            item={projectCoverMedia(project)}
             placeholderLabel={project.title}
             lightbox
             priority
-            sizes="(max-width: 1100px) 100vw, 50vw"
+            sizes="(max-width: 600px) 94vw, 60vw"
           />
         </div>
         <div className="description-column text-ink">
           {project.summary && <p className="mb-4">{project.summary}</p>}
           {project.services && (
-            <ul className="m-0 list-none space-y-1 p-0 text-ink/70">
+            <ul className="m-0 list-none space-y-1 p-0 text-ink-muted">
               {project.services.map((service) => (
                 <li key={service}>{service}</li>
               ))}
@@ -59,7 +60,7 @@ export function ProjectDetail({ project }: ProjectDetailProps) {
       <section className="layout-grid mb-5">
         <div className="content-type-column">Gallery</div>
         <div className="content-column">
-          <MediaGallery images={project.gallery} title={project.title} />
+          <MediaGallery items={project.gallery} title={project.title} />
         </div>
       </section>
 

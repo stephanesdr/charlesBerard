@@ -12,7 +12,7 @@ export const aboutPortableTextComponents = {
       </p>
     ),
     h3: ({ children }) => (
-      <h3 className="mt-[1.3em] mb-[0.5em] text-[clamp(1.0625rem,1.323vw,1.25rem)] font-bold leading-[1.21] text-accent-violet first:mt-0">
+      <h3 className="mt-[1.3em] mb-[0.5em] text-[clamp(1.0625rem,1.323vw,1.25rem)] font-bold leading-[1.21] text-accent-text first:mt-0">
         {children}
       </h3>
     ),
@@ -20,7 +20,7 @@ export const aboutPortableTextComponents = {
   },
   list: {
     bullet: ({ children }) => (
-      <ul className="mb-[1.55em] list-disc space-y-[0.15em] pl-[1.1em] marker:text-accent-violet">
+      <ul className="mb-[1.55em] list-disc space-y-[0.15em] pl-[1.1em] marker:text-accent-text">
         {children}
       </ul>
     ),

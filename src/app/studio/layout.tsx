@@ -3,5 +3,10 @@ export default function StudioLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <div className="h-dvh overflow-hidden">{children}</div>;
+  // `data-studio-root` exclut le Studio du thème sombre du site (voir globals.css).
+  return (
+    <div data-studio-root className="h-dvh overflow-hidden">
+      {children}
+    </div>
+  );
 }

@@ -535,19 +535,38 @@ async function seed() {
   const projects = parseProjectsFromCsv(csvPath);
   console.log("Projects from CSV:", projects.length);
 
-  await client.createOrReplace(siteSettings);
+  // Le footer partagé (Home + About) se remplit dans le Studio : le seed le conserve.
+  const existingSettings = await client
+    .getDocument(siteSettings._id)
+    .catch(() => null);
+  await client.createOrReplace({
+    ...siteSettings,
+    ...(existingSettings?.footer ? { footer: existingSettings.footer } : {}),
+  });
   await client.createOrReplace(home);
   await client.createOrReplace(aboutPage);
   await client.createOrReplace(contactPage);
 
   for (const project of projects) {
-    const existing = await client.getDocument(project._id).catch(() => null);
+    const existing = await client.getDocument(project._id);
+    // Le CSV ne décrit que deux rangées. Ne pas tronquer les rangées mixtes
+    // éditées dans le Studio ni modifier leur disposition.
+    const existingRows = existing?.homeRows ?? [];
+    const hasVideoRows = existingRows.some((row) =>
+      row?.media?.some((item) => item?._type === "projectVideo"),
+    );
     await client.createOrReplace({
       ...project,
       coverImage: existing?.coverImage,
+      ...(existing?.coverVideo ? { coverVideo: existing.coverVideo } : {}),
       gallery: existing?.gallery,
-      homeRows: project.homeRows?.length
-        ? project.homeRows
+      homeRows: project.homeRows?.length && !hasVideoRows
+        ? project.homeRows.map((row, index) => ({
+            ...row,
+            ...(existingRows[index]?.media?.length
+              ? { media: existingRows[index].media }
+              : {}),
+          }))
         : existing?.homeRows,
     });
     console.log("  ✓", project.title, `(${project.projectStatus})`);

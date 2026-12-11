@@ -2,8 +2,21 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (@media (prefers-color-scheme: dark));
 @custom-variant can-hover (@media (hover: hover));
+
+/* Progression de l'intro : enregistrées pour pouvoir être animées (CSS + GSAP). */
+@property --intro-progress {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --intro-reveal {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
 
 /* ── Design tokens (Tailwind v4 @theme) ── */
 @theme {
@@ -19,6 +32,19 @@
   --color-accent-green: #2ec864;
   --color-violet-10: rgb(133 55 249 / 0.1);
   --color-border-muted: #a0a0a0;
+
+  /* Rôles dérivés : changent avec le thème (voir le bloc dark plus bas) */
+  --color-ink-muted: color-mix(
+    in srgb,
+    var(--color-ink) 70%,
+    var(--color-surface)
+  );
+  --color-accent-text: var(--color-accent-violet);
+  --color-marquee: #fef5f9;
+  --color-nav-active: var(--color-accent-violet);
+  --color-nav-active-ink: #fef5f9;
+  --color-nav-idle: var(--color-accent-green);
+  --color-nav-idle-ink: #212a37;
 
   --radius-pill: 2.5rem;
   --radius-media: 0;
@@ -134,33 +160,87 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-.dark {
-  --background: #0a0a0a;
-  --foreground: #fafafa;
-  --card: #141414;
-  --card-foreground: #fafafa;
-  --popover: #141414;
-  --popover-foreground: #fafafa;
-  --primary: #e60000;
-  --primary-foreground: #fafafa;
-  --secondary: #1f1f1f;
-  --secondary-foreground: #fafafa;
-  --muted: #1f1f1f;
-  --muted-foreground: #a0a0a0;
-  --accent: #1f1f1f;
-  --accent-foreground: #fafafa;
-  --destructive: #e60000;
-  --border: color-mix(in srgb, #fafafa 15%, transparent);
-  --input: color-mix(in srgb, #fafafa 15%, transparent);
-  --ring: #e60000;
-  --sidebar: #141414;
-  --sidebar-foreground: #fafafa;
-  --sidebar-primary: #e60000;
-  --sidebar-primary-foreground: #fafafa;
-  --sidebar-accent: #1f1f1f;
-  --sidebar-accent-foreground: #fafafa;
-  --sidebar-border: color-mix(in srgb, #fafafa 10%, transparent);
-  --sidebar-ring: #e60000;
+/*
+ * Thème sombre automatique (Figma « Site Ch Home », node 1:55).
+ * Suit le réglage système dès le premier paint, sans JS.
+ * Le Studio embarqué garde son propre thème : il est exclu via [data-studio-root].
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not(:has([data-studio-root])) {
+    color-scheme: dark;
+
+    --color-surface: #080022;
+    --color-ink: #8b9eb9;
+    --color-ink-muted: color-mix(
+      in srgb,
+      var(--color-ink) 85%,
+      var(--color-surface)
+    );
+    --color-border-muted: color-mix(in srgb, #8b9eb9 40%, transparent);
+    --color-accent-text: var(--color-accent-green);
+    --color-marquee: #8b9eb9;
+    --color-nav-active: var(--color-accent-green);
+    --color-nav-active-ink: #080022;
+    --color-nav-idle: #8b9eb9;
+    --color-nav-idle-ink: #080022;
+
+    --background: #080022;
+    --foreground: #8b9eb9;
+    --card: #080022;
+    --card-foreground: #8b9eb9;
+    --popover: #080022;
+    --popover-foreground: #8b9eb9;
+    --primary: #8537f9;
+    --primary-foreground: #fef5f9;
+    --secondary: color-mix(in srgb, #8b9eb9 12%, #080022);
+    --secondary-foreground: #8b9eb9;
+    --muted: color-mix(in srgb, #8b9eb9 12%, #080022);
+    --muted-foreground: color-mix(in srgb, #8b9eb9 85%, #080022);
+    --accent: color-mix(in srgb, #8b9eb9 12%, #080022);
+    --accent-foreground: #8b9eb9;
+    --border: color-mix(in srgb, #8b9eb9 40%, transparent);
+    --input: color-mix(in srgb, #8b9eb9 40%, transparent);
+    --sidebar: #080022;
+    --sidebar-foreground: #8b9eb9;
+    --sidebar-accent: color-mix(in srgb, #8b9eb9 12%, #080022);
+    --sidebar-accent-foreground: #8b9eb9;
+    --sidebar-border: color-mix(in srgb, #8b9eb9 25%, transparent);
+  }
+}
+
+/* ── Intro Home + About : géométrie partagée ── */
+:root {
+  /* Hauteur réservée au header fixe (padding-top de <main>). */
+  --intro-header: 3.5rem;
+  --intro-title-top: calc(var(--intro-header) + 10dvh);
+
+  /* Cadre initial du média d'intro, exprimé en retraits depuis les bords du viewport. */
+  --intro-clip-top: calc(var(--intro-header) + 33dvh);
+  --intro-clip-x: max(1rem, calc((100vw - 50dvh) / 2));
+  --intro-clip-height: 66.666dvh;
+
+  --intro-char-stagger: 30ms;
+  --intro-rise-delay: 0.95s;
+  --intro-media-delay: 1.15s;
+
+  /* Hauteur du bandeau défilant fixe de la Home. */
+  --marquee-height: 100px;
+}
+
+@media (width >= theme(--breakpoint-sm)) {
+  :root {
+    --intro-header: 3rem;
+    --intro-clip-x: 10vw;
+    --intro-clip-height: 45vw;
+  }
+}
+
+@media (width >= theme(--breakpoint-lg)) {
+  :root {
+    --intro-clip-top: calc(var(--intro-header) + 40dvh);
+    --intro-clip-x: 16.6667vw;
+    --intro-clip-height: 37.5vw;
+  }
 }
 
 /* ── Container Tailwind (marges globales site) ── */
@@ -366,6 +446,128 @@
   }
 }
 
+/*
+ * ── Séquence d'intro ──
+ * L'entrée (lettres, montée du titre, ouverture du média) est en CSS : elle démarre
+ * au premier paint, sans attendre l'hydratation. L'état de repos est l'état par défaut,
+ * donc `animation: none` (mouvement réduit, intro interrompue) affiche le résultat final.
+ */
+@keyframes intro-char-in {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+}
+
+@keyframes intro-title-rise {
+  from {
+    transform: translate3d(0, var(--intro-title-shift), 0);
+  }
+}
+
+@keyframes intro-media-reveal {
+  from {
+    --intro-reveal: 0;
+  }
+}
+
+@keyframes intro-follow-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 1.5rem, 0);
+  }
+}
+
+.intro-title {
+  /* Décalage qui place le titre au centre du viewport avant sa montée. */
+  --intro-title-shift: calc(50dvh - var(--intro-title-top) - 50%);
+  animation: intro-title-rise 0.9s cubic-bezier(0.65, 0, 0.35, 1)
+    var(--intro-rise-delay) both;
+}
+
+.intro-char {
+  display: inline-block;
+  animation: intro-char-in 0.8s cubic-bezier(0.215, 0.61, 0.355, 1)
+    calc(var(--intro-char-index, 0) * var(--intro-char-stagger)) both;
+}
+
+/* Contenu qui suit le titre quand il n'y a pas de média (About). */
+.intro-follow {
+  animation: intro-follow-in 0.8s cubic-bezier(0.215, 0.61, 0.355, 1)
+    var(--intro-media-delay) both;
+}
+
+/* Scène Home : section haute, écran sticky, média masqué qui s'ouvre au scroll. */
+.home-intro {
+  position: relative;
+  height: 200dvh;
+  /* La scène démarre sous le header fixe : ses coordonnées sont celles du viewport. */
+  margin-top: calc(var(--intro-header) * -1);
+}
+
+.home-intro-stage {
+  position: sticky;
+  top: 0;
+  height: 100dvh;
+}
+
+.home-intro-title {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--intro-title-top);
+  z-index: 20;
+}
+
+.home-intro-media {
+  /* Retraits courants du masque : du cadre initial (0) au plein écran (1). */
+  --clip-top: calc(var(--intro-clip-top) * (1 - var(--intro-progress)));
+  --clip-x: calc(var(--intro-clip-x) * (1 - var(--intro-progress)));
+  --clip-bottom: calc(
+    max(0px, 100dvh - var(--intro-clip-top) - var(--intro-clip-height)) *
+      (1 - var(--intro-progress))
+  );
+  /* Entrée : le cadre s'ouvre depuis sa ligne médiane. */
+  --clip-closed: calc(
+    (100dvh - var(--clip-top) - var(--clip-bottom)) / 2 *
+      (1 - var(--intro-reveal))
+  );
+
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  clip-path: inset(
+    calc(var(--clip-top) + var(--clip-closed)) var(--clip-x)
+      calc(var(--clip-bottom) + var(--clip-closed)) var(--clip-x)
+  );
+  animation: intro-media-reveal 0.9s cubic-bezier(0.65, 0, 0.35, 1)
+    var(--intro-media-delay) both;
+}
+
+/* Le média reste centré dans la fenêtre du masque pendant qu'elle s'ouvre. */
+.home-intro-media :is(img, video) {
+  transform: translate3d(
+    0,
+    calc((var(--clip-top) - var(--clip-bottom)) / 2),
+    0
+  );
+}
+
+/*
+ * Le contrôle de lecture suit le bord du masque, et remonte au-dessus du bandeau
+ * à mesure que le média atteint le plein écran (le bandeau apparaît à ce moment-là).
+ */
+.home-intro-media [data-media-toggle] {
+  right: calc(var(--clip-x) + 1rem);
+  bottom: calc(
+    var(--clip-bottom) + 1rem + var(--marquee-height) * var(--intro-progress)
+  );
+}
+
+/* Intro interrompue (scroll pendant l'entrée, position restaurée) : état final direct. */
+[data-intro-settled] :is(.intro-title, .intro-char, .home-intro-media) {
+  animation: none;
+}
+
+/* ── Bandeau défilant : fixe, au premier plan, en différence sur ce qu'il traverse ── */
 @keyframes site-marquee {
   from {
     transform: translateX(0);
@@ -375,13 +577,66 @@
   }
 }
 
+.site-marquee {
+  color: var(--color-marquee);
+  mix-blend-mode: difference;
+  transition: opacity 0.5s ease-out;
+}
+
+/* Masqué pendant la scène d'intro, révélé quand le scroll principal reprend. */
+[data-home-intro]:not([data-intro-released]) ~ .site-marquee {
+  opacity: 0;
+}
+
 .site-marquee-track {
   animation: site-marquee 28s linear infinite;
   width: max-content;
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .intro-title,
+  .intro-char,
+  .intro-follow,
+  .home-intro-media {
+    animation: none;
+  }
+
+  /* Pas de scène prolongée : l'état final reste dans le flux normal. */
+  .home-intro {
+    height: 100dvh;
+  }
+
+  .home-intro-stage {
+    position: relative;
+  }
+
+  /* Même sélecteur que la règle qui le masque : sans scène, le bandeau est toujours visible. */
+  [data-home-intro]:not([data-intro-released]) ~ .site-marquee {
+    opacity: 1;
+    transition: none;
+  }
+
+  /* Le bandeau étant là dès le départ, le bouton de lecture reste au-dessus de lui. */
+  .home-intro-media [data-media-toggle] {
+    bottom: calc(var(--clip-bottom) + 1rem + var(--marquee-height));
+  }
+
   .site-marquee-track {
     animation: none;
+  }
+}
+
+/* Sans JavaScript, le scroll ne peut pas ouvrir le masque : même repli. */
+@media (scripting: none) {
+  .home-intro {
+    height: 100dvh;
+  }
+
+  .home-intro-stage {
+    position: relative;
+  }
+
+  [data-home-intro]:not([data-intro-released]) ~ .site-marquee {
+    opacity: 1;
   }
 }

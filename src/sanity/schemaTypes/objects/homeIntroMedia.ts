@@ -35,6 +35,8 @@ export const homeIntroMedia = defineType({
       options: {
         accept: "video/mp4,video/webm",
       },
+      description:
+        "Silent loop. Prefer an H.264 MP4: every browser plays it, Safari and iPhone included. The file is served as uploaded, without conversion, so compress it first (1080p, a few MB).",
       hidden: ({ parent }) => parent?.kind !== "video",
     }),
     defineField({
@@ -42,6 +44,8 @@ export const homeIntroMedia = defineType({
       title: "Video poster",
       type: "image",
       options: { hotspot: true },
+      description:
+        "Shown first while the video loads, and instead of it when playback fails or motion is reduced. It is the first large image of the home page.",
       hidden: ({ parent }) => parent?.kind !== "video",
     }),
     defineField({
@@ -52,7 +56,7 @@ export const homeIntroMedia = defineType({
         "Describe the image or video when it carries information. Leave empty only for decorative media.",
     }),
   ],
-  validation: (rule) =>
+  validation: (rule) => [
     rule.custom((value) => {
       if (!value || typeof value !== "object") return true;
       const hasVideo =
@@ -72,6 +76,20 @@ export const homeIntroMedia = defineType({
       }
       return true;
     }),
+    rule
+      .custom((value) => {
+        if (!value || typeof value !== "object") return true;
+        if (value.kind !== "video") return true;
+        const hasPoster =
+          value.poster &&
+          typeof value.poster === "object" &&
+          "asset" in value.poster;
+        return hasPoster
+          ? true
+          : "Add a poster: without it the frame stays empty until the video has loaded.";
+      })
+      .warning(),
+  ],
   preview: {
     select: {
       kind: "kind",

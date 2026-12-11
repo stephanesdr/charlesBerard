@@ -46,8 +46,6 @@ export default async function RootLayout({
         style={{
           fontFamily:
             '"PP Neue Montreal", var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif',
-          backgroundColor: "#fef5f9",
-          color: "#212a37",
         }}
         suppressHydrationWarning
       >

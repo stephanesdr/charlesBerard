@@ -11,7 +11,7 @@ export function Footer({ text, links }: FooterProps) {
     <footer className={cn("container mt-20 border-t border-ink/20 py-8")}>
       <div className="grid gap-6 sm:grid-cols-[1fr_auto] sm:items-end">
         {text && (
-          <p className="max-w-prose text-sm leading-relaxed text-ink/70">
+          <p className="max-w-prose text-sm leading-relaxed text-ink-muted">
             {text}
           </p>
         )}

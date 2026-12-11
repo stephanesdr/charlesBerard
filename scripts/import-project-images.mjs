@@ -182,6 +182,32 @@ Le nom exact du commanditaire, le développement du monogramme et les règles d'
   },
 };
 
+const VIDEO_TYPE = "projectVideo";
+
+function isVideo(item) {
+  return item?._type === VIDEO_TYPE;
+}
+
+/**
+ * Les photos importées remplacent les images, pas les vidéos ajoutées dans le Studio :
+ * une rangée qui contient une vidéo est conservée telle quelle, à sa position.
+ */
+function keepVideoRows(nextRows, previousRows) {
+  const merged = nextRows.map((row, index) => {
+    const previous = previousRows[index];
+    return previous?.media?.some(isVideo) ? previous : row;
+  });
+  for (const row of previousRows.slice(nextRows.length)) {
+    if (row?.media?.some(isVideo)) merged.push(row);
+  }
+  return merged;
+}
+
+/** Les vidéos de la galerie restent, à la suite des images importées. */
+function keepGalleryVideos(nextGallery, previousGallery) {
+  return [...nextGallery, ...previousGallery.filter(isVideo)];
+}
+
 function imageRef(assetId, alt) {
   return {
     _type: "image",
@@ -339,8 +365,8 @@ async function main() {
       }));
       const patch = {
         coverImage,
-        homeRows: withCaptions,
-        gallery,
+        homeRows: keepVideoRows(withCaptions, previous),
+        gallery: keepGalleryVideos(gallery, existing.gallery ?? []),
       };
       if (!existing.seo?.title || !existing.seo?.description) {
         const description = (existing.summary || existing.title || titleHint).slice(0, 160);
@@ -353,7 +379,14 @@ async function main() {
       await client.patch(id).set(patch).commit();
       console.log("  patched (text kept)");
     } else if (existing) {
-      await client.patch(id).set({ coverImage, homeRows, gallery }).commit();
+      await client
+        .patch(id)
+        .set({
+          coverImage,
+          homeRows: keepVideoRows(homeRows, existing.homeRows ?? []),
+          gallery: keepGalleryVideos(gallery, existing.gallery ?? []),
+        })
+        .commit();
       console.log("  patched images");
     } else {
       const copy = PROVISIONAL[slug];
