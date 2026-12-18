@@ -8,7 +8,8 @@ Intro Home + About refaite (réf. maisonauge), thème sombre automatique et foot
 
 ## Travail récent
 
-- **Intro Home** : `HomeIntro` (section 200dvh, écran sticky). Entrée en CSS (`.intro-char`, `.intro-title`, `.home-intro-media` dans `globals.css`) : lettres au centre, montée du titre, ouverture du média. Le scroll pilote `--intro-progress` via ScrollTrigger (scrub) : le masque `clip-path` passe du cadre centré au plein écran, puis la scène se libère. Scroll natif, jamais verrouillé
+- **Intro Home** : `HomeIntro` (section 200dvh, écran sticky). Entrée en CSS (`.intro-char`, `.intro-title`, `.home-intro-media` dans `globals.css`) : lettres au centre, montée du titre, ouverture du média. Cadre initial **3∶2 centré** (`--intro-clip-span`). Le scroll pilote `--intro-progress` via ScrollTrigger (scrub) : le masque `clip-path` passe du cadre centré au plein écran, puis la scène se libère. Scroll natif, jamais verrouillé
+- **Services** : `py-section-sm` (10dvh) à toutes les largeurs, pour détacher le texte du média d’intro
 - **Bandeau** : `SiteMarquee` sans JS, fixe `z-[900]`, `mix-blend-mode: difference`, couleur `--color-marquee`. Masqué pendant l’intro, visible dès `data-intro-released`, puis jusqu’en bas de page
 - **About** : hero Three.js supprimé (`three` désinstallé). Même `IntroTitle` que la Home, sans média ; le contenu éditorial apparaît après la montée (`.intro-follow`)
 - **Thème sombre** : automatique via `prefers-color-scheme`, tokens Figma `#080022` / `#8B9EB9` / `#2EC864` / `#8537F91A`. Exclu du Studio par `[data-studio-root]`

@@ -49,6 +49,7 @@
   --radius-pill: 2.5rem;
   --radius-media: 0;
 
+  --spacing-section-sm: 10dvh;
   --spacing-section-y: 15dvh;
   --spacing-project-row-gap: 20dvh;
   --spacing-project-row-stagger: 8dvh;
@@ -212,12 +213,10 @@
 :root {
   /* Hauteur réservée au header fixe (padding-top de <main>). */
   --intro-header: 3.5rem;
-  --intro-title-top: calc(var(--intro-header) + 10dvh);
+  --intro-title-top: calc(var(--intro-header) + 1dvh);
 
-  /* Cadre initial du média d'intro, exprimé en retraits depuis les bords du viewport. */
-  --intro-clip-top: calc(var(--intro-header) + 33dvh);
-  --intro-clip-x: max(1rem, calc((100vw - 50dvh) / 2));
-  --intro-clip-height: 66.666dvh;
+  /* Largeur du cadre initial (3∶2), centrée horizontalement sur `.home-intro-media`. */
+  --intro-clip-span: 0.94;
 
   --intro-char-stagger: 30ms;
   --intro-rise-delay: 0.95s;
@@ -230,16 +229,13 @@
 @media (width >= theme(--breakpoint-sm)) {
   :root {
     --intro-header: 3rem;
-    --intro-clip-x: 10vw;
-    --intro-clip-height: 45vw;
+    --intro-clip-span: 0.86;
   }
 }
 
 @media (width >= theme(--breakpoint-lg)) {
   :root {
-    --intro-clip-top: calc(var(--intro-header) + 40dvh);
-    --intro-clip-x: 16.6667vw;
-    --intro-clip-height: 37.5vw;
+    --intro-clip-span: 0.76;
   }
 }
 
@@ -338,8 +334,9 @@
     @apply antialiased;
     background-color: var(--color-surface);
     color: var(--color-ink);
-    font-family: "PP Neue Montreal", var(--font-inter-tight), ui-sans-serif,
-      system-ui, sans-serif;
+    font-family:
+      "PP Neue Montreal", var(--font-inter-tight), ui-sans-serif, system-ui,
+      sans-serif;
     font-size: var(--text-body);
     line-height: var(--text-body--line-height);
     font-kerning: normal;
@@ -518,13 +515,17 @@
 }
 
 .home-intro-media {
-  /* Retraits courants du masque : du cadre initial (0) au plein écran (1). */
-  --clip-top: calc(var(--intro-clip-top) * (1 - var(--intro-progress)));
-  --clip-x: calc(var(--intro-clip-x) * (1 - var(--intro-progress)));
-  --clip-bottom: calc(
-    max(0px, 100dvh - var(--intro-clip-top) - var(--intro-clip-height)) *
-      (1 - var(--intro-progress))
+  --intro-clip-width: calc(100vw * var(--intro-clip-span));
+  --intro-clip-height: calc(var(--intro-clip-width) * 2 / 3);
+  /* Retraits symétriques (vw/dvh) → cadre 3∶2 centré dans la fenêtre. */
+  --clip-x: calc(
+    100vw * (1 - var(--intro-clip-span)) / 2 * (1 - var(--intro-progress))
   );
+  --clip-edge-y: calc(
+    (100dvh - var(--intro-clip-height)) / 2 * (1 - var(--intro-progress))
+  );
+  --clip-top: var(--clip-edge-y);
+  --clip-bottom: var(--clip-edge-y);
   /* Entrée : le cadre s'ouvre depuis sa ligne médiane. */
   --clip-closed: calc(
     (100dvh - var(--clip-top) - var(--clip-bottom)) / 2 *

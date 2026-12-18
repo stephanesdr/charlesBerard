@@ -16,16 +16,33 @@ const INTRO_MEDIA = "[data-home-section='intro-media']";
  */
 export async function introClip(page: Page): Promise<Insets> {
   return page.locator(INTRO_MEDIA).evaluate((element) => {
+    const insetLength = (token: string, axis: number) => {
+      const value = Number.parseFloat(token);
+      if (token.includes("%")) return (value / 100) * axis;
+      return value;
+    };
+
     const value = getComputedStyle(element).clipPath;
     const match = /^inset\(([^)]*)\)$/.exec(value);
     if (!match) throw new Error(`Unexpected clip-path: ${value}`);
 
-    const parts = match[1].trim().split(/\s+/).map(Number.parseFloat);
-    const top = parts[0];
-    const right = parts[1] ?? top;
-    const bottom = parts[2] ?? top;
-    const left = parts[3] ?? right;
-    return { top, right, bottom, left };
+    const tokens = match[1].trim().split(/\s+/);
+    const [topToken, rightToken, bottomToken, leftToken] =
+      tokens.length === 1
+        ? [tokens[0], tokens[0], tokens[0], tokens[0]]
+        : tokens.length === 2
+          ? [tokens[0], tokens[1], tokens[0], tokens[1]]
+          : tokens.length === 3
+            ? [tokens[0], tokens[1], tokens[2], tokens[1]]
+            : [tokens[0], tokens[1], tokens[2], tokens[3]];
+
+    const { width, height } = element.getBoundingClientRect();
+    return {
+      top: insetLength(topToken, height),
+      right: insetLength(rightToken, width),
+      bottom: insetLength(bottomToken, height),
+      left: insetLength(leftToken, width),
+    };
   });
 }
 
@@ -44,9 +61,15 @@ export async function introScrollLength(page: Page): Promise<number> {
  */
 export async function waitForIntroRest(page: Page): Promise<Insets> {
   await expect(page.locator(INTRO_MEDIA)).toBeAttached();
+  await scrollToY(page, 0);
   await page.locator(INTRO).evaluate((section) => {
+    section.style.setProperty("--intro-progress", "0");
     for (const animation of section.getAnimations({ subtree: true })) {
-      animation.finish();
+      // Ne pas terminer le scrub GSAP de `--intro-progress` (sinon masque plein écran).
+      if (animation instanceof CSSAnimation) {
+        animation.play();
+        animation.finish();
+      }
     }
   });
   return introClip(page);

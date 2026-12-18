@@ -13,7 +13,7 @@
 | Google Sheet client | ✅ Onglets `Projets v2` + `Structure colonnes` — export CSV → seed OK |
 | Home index sticky | ✅ `ProjectIndex` + rangées médias 1\|2 |
 | Playwright e2e | ✅ desktop 1440 + mobile 390 + WebKit 1440 — 119 tests |
-| Intro Home / About | ✅ entrée CSS, masque au scroll, bandeau fixe en difference |
+| Intro Home / About | ✅ entrée CSS, cadre 3∶2 centré, masque au scroll, bandeau fixe en difference |
 | Thème sombre | ✅ automatique (`prefers-color-scheme`), hors Studio |
 | Footer partagé | ✅ `siteSettings.footer`, repli footer About |
 | Vidéos projet | ✅ `projectVideo` : cover, rangées, galerie |
@@ -27,7 +27,7 @@
 
 ## Ce qui fonctionne
 
-- Home : scène d’intro (titre au centre → montée → média qui s’ouvre au scroll jusqu’au plein écran), bandeau fixe, services, manifeste, index sticky
+- Home : scène d’intro (titre au centre → montée → média 3∶2 centré qui s’ouvre au scroll jusqu’au plein écran), bandeau fixe, services détachés du média, manifeste, index sticky
 - Thème clair / sombre selon le système ; footer partagé Home + About éditable dans Sanity
 - Vidéos : intro en boucle muette ; cover, rangées et galerie de projet à la demande, avec poster de repli
 - Index : colonne gauche sticky (titre `h2`, catégorie, cover 2:3), rangées single/pair + légende, ordre `orderRank`

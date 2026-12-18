@@ -45,7 +45,7 @@ export function ServicesStatement({ text }: ServicesStatementProps) {
     <section
       ref={rootRef}
       data-home-section="services"
-      className="container py-0 lg:py-section-y"
+      className="container py-section-sm"
     >
       <p
         aria-label={cleanText}

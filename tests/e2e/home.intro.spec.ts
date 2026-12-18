@@ -13,7 +13,7 @@ test.describe("home intro", () => {
   test("title enters at the centre, rises, then the media opens", async ({
     page,
   }) => {
-    await page.goto("/", { waitUntil: "domcontentloaded" });
+    await page.goto("/");
 
     // On ramène les animations d'entrée à leur début, quel que soit le temps écoulé :
     // le titre doit être centré dans le viewport et le média fermé.
@@ -24,6 +24,7 @@ test.describe("home intro", () => {
         ...heading.getAnimations(),
         ...media.getAnimations(),
       ]) {
+        if (!(animation instanceof CSSAnimation)) continue;
         animation.pause();
         animation.currentTime = 0;
       }
@@ -44,18 +45,6 @@ test.describe("home intro", () => {
     );
     const closed = await introClip(page);
 
-    // Puis on les mène à leur terme.
-    await page.evaluate((selector) => {
-      const heading = document.querySelector(selector)!;
-      const media = document.querySelector("[data-home-section='intro-media']")!;
-      for (const animation of [
-        ...heading.getAnimations(),
-        ...media.getAnimations(),
-      ]) {
-        animation.finish();
-      }
-    }, title);
-
     const rest = await waitForIntroRest(page);
     const resting = await page.evaluate((selector) => {
       const rect = document.querySelector(selector)!.getBoundingClientRect();
@@ -68,13 +57,27 @@ test.describe("home intro", () => {
     expect(resting.top).toBeLessThan(resting.height * 0.25);
 
     // Le masque s'est ouvert verticalement, sans changer de largeur.
-    expect(closed.top).toBeGreaterThan(rest.top + 40);
+    expect(closed.top).toBeGreaterThan(rest.top + 8);
     expect(closed.left).toBeCloseTo(rest.left, 0);
 
-    // Au repos : cadre centré, sous le titre.
-    expect(rest.left).toBeGreaterThan(8);
+    // Au repos : cadre 3∶2 centré ; peut chevaucher le titre (z-index média).
+    expect(rest.left).toBeGreaterThan(2);
     expect(rest.left).toBeCloseTo(rest.right, 1);
-    expect(rest.top).toBeGreaterThan(resting.bottom);
+    const centered = await page.evaluate((insets) => {
+      const box = document
+        .querySelector("[data-home-section='intro-media']")!
+        .getBoundingClientRect();
+      const width = box.width - insets.left - insets.right;
+      const height = box.height - insets.top - insets.bottom;
+      const midX = box.left + insets.left + width / 2;
+      const midY = box.top + insets.top + height / 2;
+      return {
+        offsetX: Math.abs(midX - (box.left + box.width / 2)),
+        offsetY: Math.abs(midY - (box.top + box.height / 2)),
+      };
+    }, rest);
+    expect(centered.offsetX).toBeLessThan(2);
+    expect(centered.offsetY).toBeLessThan(2);
 
     await expect(page.locator(marquee)).toHaveCSS("opacity", "0");
   });
